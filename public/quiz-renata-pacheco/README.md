@@ -16,13 +16,11 @@ e podem ser geradas por IA.
 Tela final: perfil da cliente e pedido das 3 fotos (cabelo atual, cabelo dos sonhos,
 foto favorita) com botão para enviá-las pelo WhatsApp da Renata.
 
-## Fotos
-Origem: pasta do Drive com as imagens dos avatares (uma foto por pasta, recortada em 3:4, 480×640).
-Observações:
-- As pastas Curto/Liso e Curto/Ondulado estão com as fotos trocadas no Drive; no quiz cada
-  foto foi usada na curvatura correta.
-- Sem foto no Drive (aparece uma ilustração neutra no lugar): curto-cacheado, curto-crespo,
-  longo-crespo, sutil-crespo, equilibrada-crespo.
+## Imagens
+- Curvatura (etapa 1) e comprimento (etapa 2): avatares ilustrados, 4 curvaturas × 4 comprimentos
+  (16 imagens). A etapa 1 usa o avatar "abaixo dos ombros" de cada curvatura.
+- Volumetria (etapa 3): fotos do Drive, uma por pasta, recortadas em 3:4 (480×640).
+  Sem foto para sutil-crespo e equilibrada-crespo: aparece uma ilustração neutra no lugar.
 
 Para trocar ou completar, edite `IMAGES` no topo do `<script>` (aceita URL ou data URI).
 
