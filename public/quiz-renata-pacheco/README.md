@@ -19,8 +19,10 @@ foto favorita) com botão para enviá-las pelo WhatsApp da Renata.
 ## Imagens
 - Curvatura (etapa 1) e comprimento (etapa 2): avatares ilustrados, 4 curvaturas × 4 comprimentos
   (16 imagens). A etapa 1 usa o avatar "abaixo dos ombros" de cada curvatura.
-- Volumetria (etapa 3): fotos do Drive, uma por pasta, recortadas em 3:4 (480×640).
-  Sem foto para sutil-crespo e equilibrada-crespo: aparece uma ilustração neutra no lugar.
+- Volumetria (etapa 3): avatares ilustrados, 3 volumes × 4 curvaturas × 4 comprimentos
+  (48 imagens, chave `volume-comprimento-curvatura`). A imagem acompanha o comprimento escolhido
+  na etapa 2 e a curvatura da etapa 1.
+- Todas as combinações têm imagem; a ilustração neutra no código só aparece se alguma chave faltar.
 
 Para trocar ou completar, edite `IMAGES` no topo do `<script>` (aceita URL ou data URI).
 
