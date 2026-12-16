@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico Pump América</title>
+<style>
+@font-face{font-family:"Tilt Warp DS";src:url({{FONT:tilt-warp-400.woff2}}) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Kanit DS";src:url({{FONT:kanit-600.woff2}}) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Kanit DS";src:url({{FONT:kanit-700.woff2}}) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Figtree DS";src:url({{FONT:figtree-variable.woff2}}) format("woff2");font-weight:300 800;font-display:swap}
+
+:root{
+  --red:#C01831;--red-dark:#9C0E25;--orange:#FF972A;--coffee:#312415;
+  --ink:#0F0D0B;--ink-2:#2B231C;--ink-soft:rgba(15,13,11,.78);--ink-mute:rgba(15,13,11,.6);
+  --paper:#FAF7F2;--paper-2:#F2EDE5;--paper-3:#E8E1D6;--line:rgba(23,20,17,.10);
+  --night:#161414;
+  --green:#2F7D4F;--green-soft:#E3F0E6;
+  --display:"Tilt Warp DS",system-ui,sans-serif;
+  --body:"Figtree DS",system-ui,-apple-system,sans-serif;
+  --label:"Kanit DS",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0a09;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:inherit}
+
+/* ---------- stage ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;width:1600px;height:900px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;padding:72px 88px 84px}
+.slide.on{opacity:1;visibility:visible}
+.slide.paper{background:
+  radial-gradient(58% 38% at 100% 0%,rgba(255,151,42,.12) 0%,transparent 60%),
+  radial-gradient(46% 36% at 0% 22%,rgba(192,24,49,.06) 0%,transparent 60%),
+  linear-gradient(180deg,#FBF8F3 0%,#F4EFE7 100%)}
+.slide.red{background:radial-gradient(70% 60% at 85% 10%,rgba(255,151,42,.28) 0%,transparent 60%),linear-gradient(160deg,#C9203A 0%,#9C0E25 100%);color:#fff}
+.slide.dark{background:radial-gradient(60% 50% at 90% 0%,rgba(255,151,42,.18) 0%,transparent 60%),radial-gradient(50% 50% at 5% 100%,rgba(192,24,49,.22) 0%,transparent 60%),linear-gradient(160deg,#211a14 0%,#161414 100%);color:#fff}
+.slide.dark .muted,.slide.red .muted{color:rgba(255,255,255,.72)}
+
+/* topography lines (identidade do deck Uai Sô!) */
+.topo{position:absolute;inset:0;pointer-events:none;opacity:.10}
+.slide.paper .topo{opacity:.06}
+
+/* ---------- type ---------- */
+.kicker{font-family:var(--label);font-weight:700;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);display:inline-flex;align-items:center;gap:10px}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.red .kicker,.dark .kicker,[data-title="Capa"] .kicker{color:var(--orange)}
+[data-title="Capa"] .h-mega em{color:var(--orange)}[data-title="Capa"] .lede{color:rgba(255,255,255,.8)}[data-title="Capa"] .foot{color:rgba(255,255,255,.55)}
+.h-mega{font-family:var(--display);font-size:118px;line-height:.92;letter-spacing:-.04em}
+.h1{font-family:var(--display);font-size:72px;line-height:.98;letter-spacing:-.035em}
+.h2{font-family:var(--display);font-size:52px;line-height:1.02;letter-spacing:-.03em;margin-top:14px;max-width:1250px}
+.h2 em,.h1 em,.h-mega em{font-style:normal;color:var(--red)}
+.red .h1 em,.red .h-mega em,.dark .h1 em,.dark .h2 em,.dark .h-mega em,.red .h2 em{color:var(--orange)}
+.h3{font-family:var(--display);font-size:28px;line-height:1.08;letter-spacing:-.02em}
+.h4{font-family:var(--body);font-weight:800;font-size:20px;line-height:1.2}
+.lede{font-size:23px;line-height:1.45;color:var(--ink-soft);max-width:1050px;margin-top:18px}
+.dark .lede,.red .lede{color:rgba(255,255,255,.8)}
+.p{font-size:18px;line-height:1.5;color:var(--ink-soft)}
+.dark .p,.red .p{color:rgba(255,255,255,.78)}
+.small{font-size:15px;line-height:1.45;color:var(--ink-mute)}
+.dark .small,.red .small{color:rgba(255,255,255,.6)}
+.label{font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-mute)}
+.dark .label,.red .label{color:rgba(255,255,255,.6)}
+.num{font-family:var(--display);letter-spacing:-.03em;line-height:1}
+.red-t{color:var(--red)}.or-t{color:var(--orange)}.gr-t{color:var(--green)}
+b,strong{font-weight:750}
+
+/* ---------- footer ---------- */
+.foot{position:absolute;left:88px;right:88px;bottom:30px;display:flex;align-items:center;justify-content:space-between;font-family:var(--label);font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-mute)}
+.dark .foot,.red .foot{color:rgba(255,255,255,.55)}
+.foot img{height:42px;display:block}
+.foot .act{display:flex;gap:18px}
+.foot .act span{opacity:.45}.foot .act span.cur{opacity:1;color:var(--red)}
+.dark .foot .act span.cur,.red .foot .act span.cur{color:var(--orange)}
+.src{position:absolute;left:88px;bottom:80px;font-size:12.5px;color:var(--ink-mute);max-width:1100px}
+.dark .src,.red .src{color:rgba(255,255,255,.5)}
+
+/* ---------- glass + cards ---------- */
+.glass{border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.78) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 0 0 1px rgba(255,255,255,.6),0 22px 44px -24px rgba(23,20,17,.22),0 6px 16px -8px rgba(23,20,17,.08)}
+.dark .glass,.red .glass{background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.05) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
+.pad{padding:26px 28px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-family:var(--label);font-weight:600;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;background:rgba(192,24,49,.08);color:var(--red)}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.o{background:rgba(255,151,42,.16);color:#A45A00}
+.pill.k{background:rgba(15,13,11,.07);color:var(--ink-2)}
+.pill.w{background:rgba(255,255,255,.14);color:#fff}
+.bar-accent{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--orange))}
+
+.grid{display:grid;gap:22px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.row{display:flex;gap:22px}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mt32{margin-top:32px}.mt40{margin-top:40px}.mt48{margin-top:48px}
+
+/* stat */
+.stat .num{font-size:64px;color:var(--red)}
+.stat .k{margin-top:10px;font-size:17px;line-height:1.35;color:var(--ink-soft)}
+.dark .stat .num{color:var(--orange)}.dark .stat .k{color:rgba(255,255,255,.75)}
+
+/* hbar chart */
+.hbars{display:flex;flex-direction:column;gap:12px}
+.hb{display:grid;grid-template-columns:240px 1fr 90px;align-items:center;gap:16px;font-size:16.5px}
+.hb .nm{font-weight:650;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .tr{height:26px;border-radius:8px;background:rgba(15,13,11,.05);position:relative;overflow:hidden}
+.hb .fl{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:rgba(15,13,11,.22)}
+.hb.me .fl{background:linear-gradient(90deg,var(--red),#E0413E)}
+.hb.me .nm{color:var(--red)}
+.hb .vl{font-family:var(--display);font-size:20px;text-align:right}
+.dark .hb .nm{color:#fff}.dark .hb .tr{background:rgba(255,255,255,.07)}.dark .hb .fl{background:rgba(255,255,255,.3)}
+.dark .hb.me .fl{background:linear-gradient(90deg,var(--orange),#FFB766)}.dark .hb.me .nm{color:var(--orange)}
+
+/* tables */
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:16.5px}
+table.t th{font-family:var(--label);font-weight:600;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);text-align:left;padding:10px 14px;border-bottom:1.5px solid var(--line)}
+table.t td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.38;color:var(--ink-2)}
+table.t tr:last-child td{border-bottom:0}
+table.t.tight td{padding:8px 12px}table.t.tight th{padding:6px 12px}
+table.t td.strong{font-weight:750;color:var(--ink)}
+
+/* ad card (biblioteca de anúncios) */
+.ad{border-radius:18px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 16px 34px -20px rgba(23,20,17,.28);border:1px solid rgba(23,20,17,.08);padding:16px 18px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.ad .hd{display:flex;align-items:center;gap:10px}
+.ad .av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);color:#fff;font-size:16px;flex:none}
+.ad .pn{font-weight:750;font-size:15px;color:var(--ink)}
+.ad .st{font-size:12.5px;color:var(--ink-mute)}
+.ad .live{display:inline-flex;align-items:center;gap:6px;color:#1E7A3E;font-weight:700;font-size:12px}
+.ad .live i{width:7px;height:7px;border-radius:50%;background:#1E9E4A;display:block}
+.ad .cr{border-radius:12px;padding:16px;min-height:78px;display:flex;align-items:flex-end;font-family:var(--display);font-size:19px;line-height:1.1;color:#fff}
+.ad .id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--ink-mute);text-decoration:none}
+.ad .id:hover{color:var(--red)}
+
+/* checklist */
+.ck{display:grid;grid-template-columns:34px 1fr 140px 120px;gap:14px;align-items:start;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.ck:last-child{border-bottom:0}
+.ck .bx{width:26px;height:26px;border-radius:8px;border:2px solid rgba(15,13,11,.28);display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.ck.done .bx{background:var(--red);border-color:var(--red)}
+.ck.done .bx::after{content:"";width:11px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ck .tx{font-size:16.5px;line-height:1.35;color:var(--ink)}
+.ck .tx small{display:block;font-size:13.5px;color:var(--ink-mute);margin-top:3px}
+.ck.done .tx{color:var(--ink-mute)}
+.who{font-family:var(--label);font-weight:600;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;justify-self:start;margin-top:2px}
+.who.u{background:rgba(192,24,49,.1);color:var(--red)}
+.who.s{background:var(--green-soft);color:var(--green)}
+.who.j{background:rgba(255,151,42,.18);color:#A45A00}
+.ck .dt{font-family:var(--label);font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--ink-soft);margin-top:4px}
+
+/* phase header */
+.phase-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+.phase-n{font-family:var(--display);font-size:150px;line-height:.8;color:var(--red);letter-spacing:-.05em}
+
+/* nav ui */
+#ui{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08);z-index:20}
+#prog{height:100%;background:linear-gradient(90deg,var(--red),var(--orange));width:0;transition:width .35s}
+#counter{position:fixed;right:16px;bottom:12px;z-index:21;font-family:var(--label);font-weight:600;font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+.navbtn{position:fixed;top:50%;transform:translateY(-50%);z-index:21;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer;opacity:0;transition:opacity .25s}
+body:hover .navbtn{opacity:.8}
+#prev{left:12px}#next{right:12px}
+#grid{position:fixed;inset:0;z-index:30;background:rgba(11,10,9,.94);display:none;overflow:auto;padding:28px}
+#grid.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;align-content:start}
+#grid button{border:0;background:#1e1b18;color:#fff;text-align:left;padding:14px;border-radius:12px;cursor:pointer;font-family:var(--body);font-size:14px;line-height:1.3}
+#grid button span{display:block;font-family:var(--label);font-size:11px;letter-spacing:.16em;color:var(--orange);margin-bottom:6px}
+#hint{position:fixed;left:16px;bottom:12px;z-index:21;font-size:12px;color:rgba(255,255,255,.45)}
+
+/* reveal */
+.slide.on .rv{animation:rv .7s cubic-bezier(.2,.8,.2,1) both}
+.slide.on .rv:nth-child(2){animation-delay:.06s}.slide.on .rv:nth-child(3){animation-delay:.12s}.slide.on .rv:nth-child(4){animation-delay:.18s}.slide.on .rv:nth-child(5){animation-delay:.24s}.slide.on .rv:nth-child(6){animation-delay:.3s}
+@keyframes rv{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.slide.on .grow{animation:grow 1s cubic-bezier(.2,.8,.2,1) both .2s;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.slide.on .rv,.slide.on .grow{animation:none}}
+
+/* print: um slide por página */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{overflow:visible;background:#fff;height:auto}
+  #viewport{position:static;display:block}
+  #stage{transform:none!important;width:1600px;height:auto}
+  .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;break-after:page}
+  #ui,#counter,.navbtn,#grid,#hint{display:none!important}
+  .slide .rv,.slide .grow{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<style>
+.mk{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-family:var(--display);font-size:14px;display:inline-flex;align-items:center;justify-content:center;font-style:normal}
+.shot{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 48px -26px rgba(23,20,17,.35);border:1px solid var(--line)}
+.shot img{width:100%;display:block}
+.shot .cap{font-size:12.5px;color:var(--ink-mute);padding:8px 12px;background:#FBF8F3;border-top:1px solid var(--line)}
+.crit{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:0 10px 24px -18px rgba(23,20,17,.3)}
+.crit .ic{width:30px;height:30px;border-radius:9px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:15px;flex:none}
+.pmd{font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.2em;color:#fff;background:var(--ink);padding:6px 12px;border-radius:8px;display:inline-block}
+.col-h{font-family:var(--label);font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);padding-bottom:10px;border-bottom:2px solid var(--red);margin-bottom:14px}
+.li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.4;color:var(--ink-2);padding:7px 0}
+[data-ck] .ck{padding:16px 4px}[data-ck] .ck .tx{font-size:20px;line-height:1.3}[data-ck] .ck .bx{width:28px;height:28px}
+.big .li{font-size:20px;padding:10px 0}.big .li::before{margin-top:10px}
+.li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);margin-top:7px;flex:none}
+</style>
+
+<!-- 01 CAPA -->
+<section class="slide" data-title="Capa" data-act="0" style="background:#151515;color:#fff">
+  <div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:url({{IMG:mascote.jpg}}) right bottom/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 30%);mask-image:linear-gradient(90deg,transparent 0%,#000 30%);opacity:.95"></div>
+  <div style="position:relative;max-width:900px;margin-top:70px">
+    <span class="kicker rv"><span class="dot"></span>Diagnóstico &amp; planejamento · 2026</span>
+    <h1 class="h-mega rv" style="margin-top:26px">Pump<br><em>América</em></h1>
+    <p class="lede rv" style="max-width:720px">Válvulas dispensadoras fabricadas no Brasil. O que encontramos, a estratégia de tráfego pago e o plano dos primeiros 90 dias.</p>
+    <div class="row rv mt40" style="gap:12px">
+      <span class="pill w">01 · Diagnóstico</span><span class="pill w">02 · Estratégia</span><span class="pill w">03 · Planejamento tático</span>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt="Uai Sô! Marketing com porquê"><span>Linhares · ES</span></div>
+</section>
+
+<!-- 02 ROTEIRO -->
+<section class="slide paper" data-title="O que veremos aqui" data-act="0">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>O que veremos aqui</span>
+  <h2 class="h2">Do cenário ao plano, <em>em três atos.</em></h2>
+  <div class="grid g3 mt48">
+    <div class="glass pad rv" style="min-height:450px"><div class="num" style="font-size:120px;color:var(--red)">01</div><h3 class="h3 mt16">Diagnóstico</h3><p class="p mt16">Marca, objetivos, escopo, site e a leitura de busca dos concorrentes: Lion Packing, Master Pumps, Silgan e Aptar.</p></div>
+    <div class="glass pad rv" style="min-height:450px"><div class="num" style="font-size:120px;color:var(--orange)">02</div><h3 class="h3 mt16">Estratégia</h3><p class="p mt16">Com quem vamos falar (personas e arquétipos) e o PEMD de tráfego pago: problema, estratégia, metodologia e direcionamento.</p></div>
+    <div class="glass pad rv" style="min-height:450px"><div class="num" style="font-size:120px;color:var(--ink)">03</div><h3 class="h3 mt16">Planejamento tático</h3><p class="p mt16">O plano de 90 dias em quatro fases, com entregas, estrutura de campanhas, resultado esperado e próximos passos.</p></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><span>Pump América · 2026</span></div>
+</section>
+
+<!-- 03 HISTÓRIA -->
+<section class="slide paper" data-title="Breve história da marca" data-act="0">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Breve história da marca</span>
+  <h2 class="h2">Uma solução nacional <em>para o mercado de embalagens.</em></h2>
+  <div class="grid mt40" style="grid-template-columns:380px 1fr;gap:36px;align-items:stretch">
+    <div class="glass pad rv" style="background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff;display:flex;flex-direction:column;justify-content:space-between">
+      <div><div class="label" style="color:rgba(255,255,255,.7)">Desde</div><div class="num" style="font-size:120px">2020</div><div class="h3">Linhares · ES</div></div>
+      <p style="font-size:17px;line-height:1.45;opacity:.9">Em parceria com a multinacional <b>Sun-Rain</b>, que compartilha tecnologia.</p>
+    </div>
+    <div class="rv">
+      <div class="label">O que a fábrica faz no Brasil</div>
+      <div class="grid g4 mt16" style="gap:12px">
+        <div class="glass" style="padding:20px"><div class="num red-t" style="font-size:34px">1</div><div class="h4 mt8">Injeção</div></div>
+        <div class="glass" style="padding:20px"><div class="num red-t" style="font-size:34px">2</div><div class="h4 mt8">Montagem</div></div>
+        <div class="glass" style="padding:20px"><div class="num red-t" style="font-size:34px">3</div><div class="h4 mt8">Controle de qualidade</div></div>
+        <div class="glass" style="padding:20px"><div class="num red-t" style="font-size:34px">4</div><div class="h4 mt8">Personalização</div></div>
+      </div>
+      <div class="label mt32">Linha de produtos · válvulas</div>
+      <div class="row mt16" style="gap:10px;flex-wrap:wrap"><span class="pill k">Pump</span><span class="pill k">Gatilho</span><span class="pill k">Mini gatilho</span><span class="pill k">Spray</span><span class="pill k">Alta vazão</span></div>
+      <div class="grid g2 mt32" style="gap:16px">
+        <div class="glass pad" style="padding:20px 24px"><div class="label">Base atual da carteira</div><div class="h3 mt8">Saneantes</div><p class="p mt8" style="font-size:16px">Clientes como Coala e Cooperal.</p></div>
+        <div class="glass pad" style="padding:20px 24px;border:2px solid var(--orange)"><div class="label" style="color:#A45A00">Para onde quer crescer</div><div class="h3 mt8">Cosméticos</div><p class="p mt8" style="font-size:16px">Um segmento com menos pressão de preço.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Contexto</span></div></div>
+</section>
+
+<!-- 04 OBJETIVO DE NEGÓCIO -->
+<section class="slide dark" data-title="Objetivo de negócio" data-act="0">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Objetivo de negócio · próximos 90 dias</span>
+  <h2 class="h2">Estruturar a operação comercial, <em>e não vender mais a qualquer custo.</em></h2>
+  <p class="lede" style="font-size:20px">A fábrica é o gargalo, e o cliente pequeno não é o desejado.</p>
+  <div class="grid g5 mt40" style="gap:14px">
+    <div class="glass pad rv" style="padding:22px"><div class="num or-t" style="font-size:40px">01</div><div class="h4 mt16" style="color:#fff">Estruturar a área comercial</div><p class="p mt8" style="font-size:15px">Transição de representantes para vendedores CLT, com processo e histórico centralizados.</p></div>
+    <div class="glass pad rv" style="padding:22px"><div class="num or-t" style="font-size:40px">02</div><div class="h4 mt16" style="color:#fff">Elevar o perfil de cliente em 2027</div><p class="p mt8" style="font-size:15px">Priorizar pedidos maiores e recorrentes; demanda pequena para distribuidores regionais.</p></div>
+    <div class="glass pad rv" style="padding:22px"><div class="num or-t" style="font-size:40px">03</div><div class="h4 mt16" style="color:#fff">Crescer em cosméticos</div><p class="p mt8" style="font-size:15px">Ganhar participação num segmento com menos pressão de preço que saneantes.</p></div>
+    <div class="glass pad rv" style="padding:22px"><div class="num or-t" style="font-size:40px">04</div><div class="h4 mt16" style="color:#fff">Fortalecer a marca institucional</div><p class="p mt8" style="font-size:15px">Ser vista como indústria nacional de qualidade e capacidade, não como revenda de importado.</p></div>
+    <div class="glass pad rv" style="padding:22px;background:linear-gradient(160deg,#C9203A,#9C0E25)"><div class="num" style="font-size:40px;color:#fff">05</div><div class="h4 mt16" style="color:#fff">Proteger a entrega</div><p class="p mt8" style="font-size:15px;color:rgba(255,255,255,.88)">Não vender além da capacidade produtiva: atraso é o principal risco de marca.</p></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act"><span class="cur">Contexto</span></div></div>
+</section>
+
+<!-- 05 OBJETIVO DE MARKETING -->
+<section class="slide paper" data-title="Objetivo de marketing" data-act="0">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Objetivo de marketing</span>
+  <div class="grid mt24" style="grid-template-columns:470px 1fr;gap:44px;align-items:start">
+    <div class="rv">
+      <div class="glass pad" style="background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff;padding:32px">
+        <div class="label" style="color:rgba(255,255,255,.75)">Meta principal</div>
+        <div class="num" style="font-size:150px;line-height:.9;margin-top:10px">30</div>
+        <div class="h3" style="font-size:30px">leads qualificados em 90 dias</div>
+        <p class="mt16" style="font-size:17px;opacity:.9">Aceitando um CPL maior em troca de um lead melhor.</p>
+      </div>
+      <div class="label mt24">O que é um lead qualificado</div>
+      <div class="grid mt16" style="gap:8px">
+        <div class="crit"><span class="ic">✓</span><span class="p" style="font-size:15.5px">Empresa com CNPJ que fabrica ou envasa produto próprio.</span></div>
+        <div class="crit"><span class="ic">✓</span><span class="p" style="font-size:15.5px">Procura válvula, não só frasco.</span></div>
+        <div class="crit"><span class="ic">✓</span><span class="p" style="font-size:15.5px">Volume de 2 mil unidades ou mais por pedido (10 mil para cor).</span></div>
+        <div class="crit"><span class="ic">✓</span><span class="p" style="font-size:15.5px">Está numa região atendida, com São Paulo como prioridade.</span></div>
+      </div>
+    </div>
+    <div class="rv">
+      <h2 class="h2" style="margin-top:0">Menos contatos, <em>mais compradores certos.</em></h2>
+      <div class="label mt32">Metas de apoio</div>
+      <div class="grid g2 mt16" style="gap:16px">
+        <div class="glass pad"><div class="num red-t" style="font-size:52px">&gt; 40%</div><div class="h4 mt8">Filtrar antes do contato</div><p class="p mt8" style="font-size:15.5px">Taxa de qualificação acima de 40%. <span class="pill o">hipótese</span></p></div>
+        <div class="glass pad"><div class="num red-t" style="font-size:52px">100%</div><div class="h4 mt8">Medir o funil de ponta a ponta</div><p class="p mt8" style="font-size:15.5px">Leads de mídia registrados no CRM, com origem e status.</p></div>
+        <div class="glass pad"><div class="num red-t" style="font-size:52px">1 em 3</div><div class="h4 mt8">Entrar em cosméticos</div><p class="p mt8" style="font-size:15.5px">Ao menos 1 em cada 3 leads qualificados vindo do segmento. <span class="pill o">hipótese</span></p></div>
+        <div class="glass pad"><div class="num red-t" style="font-size:52px">mês 1</div><div class="h4 mt8">Reforçar a marca institucional</div><p class="p mt8" style="font-size:15.5px">Medir o alcance no Meta em SP e os visitantes que voltam ao site, como ponto de partida.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Contexto</span></div></div>
+</section>
+
+<!-- 06 ESCOPO -->
+<section class="slide paper" data-title="Escopo de trabalho" data-act="0">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Qual é o nosso escopo de trabalho?</span>
+  <h2 class="h2">Quatro frentes, <em>com o Google Ads como canal principal.</em></h2>
+  <div class="grid g4 mt48" style="gap:18px">
+    <div class="glass pad rv" style="min-height:420px;background:linear-gradient(180deg,#C9203A,#9C0E25);color:#fff"><div class="num" style="font-size:64px">01</div><div class="h3 mt16">Gestão de tráfego pago</div><p class="mt16" style="font-size:16.5px;line-height:1.5;opacity:.9">Google Ads como canal principal, para captar compradores industriais com intenção de compra e fortalecer a marca institucional.</p></div>
+    <div class="glass pad rv" style="min-height:420px"><div class="num red-t" style="font-size:64px">02</div><div class="h3 mt16">Sugestão de criativos e roteiros</div><p class="p mt16">Roteiros, textos e direcionamento das peças, com linguagem técnica alinhada ao mercado brasileiro.</p></div>
+    <div class="glass pad rv" style="min-height:420px"><div class="num red-t" style="font-size:64px">03</div><div class="h3 mt16">CRM e automações</div><p class="p mt16">Mapeamento das necessidades, desenho do funil comercial e das automações que conectam marketing e vendas.</p></div>
+    <div class="glass pad rv" style="min-height:420px"><div class="num red-t" style="font-size:64px">04</div><div class="h3 mt16">Infraestrutura digital</div><p class="p mt16">Rastreamento e páginas de destino necessárias para as campanhas.</p></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Contexto</span></div></div>
+</section>
+
+<!-- 07 DIVISOR ATO 1 -->
+<section class="slide red" data-title="Ato 1 · Diagnóstico" data-act="1">
+  {{TOPO}}
+  <div style="position:absolute;right:88px;top:50%;transform:translateY(-50%);font-family:var(--display);font-size:520px;line-height:.8;color:rgba(255,255,255,.08);letter-spacing:-.06em">01</div>
+  <div style="position:relative;margin-top:200px">
+    <span class="kicker"><span class="dot"></span>Ato 1</span>
+    <h2 class="h-mega mt24">Diagnóstico</h2>
+    <p class="lede" style="max-width:820px">O site da Pump América e a leitura de busca dos concorrentes: quem aparece quando o comprador procura válvula em português.</p>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 08 SITE OVERVIEW -->
+<section class="slide paper" data-title="Desempenho do site · visão geral" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Desempenho do site matriz · pumpamerica.com.br</span>
+  <h2 class="h2">Um site com <em>pouca autoridade</em> e nenhuma mídia paga.</h2>
+  <div class="grid g5 mt32" style="gap:14px">
+    <div class="glass pad rv" style="padding:20px"><div class="label">Authority Score</div><div class="num mt8 red-t" style="font-size:52px">9</div><p class="small mt8">baixa autoridade</p></div>
+    <div class="glass pad rv" style="padding:20px"><div class="label">Tráfego orgânico</div><div class="num mt8" style="font-size:52px">321</div><p class="small mt8">visitas/mês</p></div>
+    <div class="glass pad rv" style="padding:20px"><div class="label">Palavras-chave</div><div class="num mt8" style="font-size:52px">35</div><p class="small mt8"><b class="red-t">−10%</b> orgânicas</p></div>
+    <div class="glass pad rv" style="padding:20px"><div class="label">Tráfego pago</div><div class="num mt8" style="font-size:52px">0</div><p class="small mt8">nenhuma palavra paga</p></div>
+    <div class="glass pad rv" style="padding:20px"><div class="label">Visibilidade em IA</div><div class="num mt8" style="font-size:52px">14</div><p class="small mt8">1 menção</p></div>
+  </div>
+  <div class="shot mt24 rv" style="max-width:1100px"><img src="{{IMG:site-overview.jpg}}" alt="Semrush: visão geral do domínio pumpamerica.com.br" style="height:420px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · visão geral do domínio (Brasil)</div></div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 09 SITE KEYWORDS -->
+<section class="slide paper" data-title="Desempenho do site · palavras-chave" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Desempenho do site matriz · palavras-chave</span>
+  <h2 class="h2">Quase todo o tráfego vem <em>de quem já busca pela marca.</em></h2>
+  <div class="grid mt32" style="grid-template-columns:1fr 380px;gap:36px;align-items:start">
+    <div class="shot rv"><img src="{{IMG:site-keywords.jpg}}" alt="Semrush: posições orgânicas do domínio pumpamerica.com.br"><div class="cap">Print Semrush · 35 posições orgânicas</div></div>
+    <div class="grid rv" style="gap:16px">
+      <div class="glass pad" style="background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">“pump america”</div><div class="num" style="font-size:86px;margin-top:6px">79,75%</div><p style="font-size:16px;opacity:.9">do tráfego orgânico, na 1ª posição, vem da busca pelo nome da marca.</p></div>
+      <div class="glass pad"><div class="label">O que não aparece</div><p class="p mt8" style="font-size:16px">Nenhum termo de produto, como válvula pump, gatilho ou spray, entre as palavras que trazem visitas.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 10 BENCHMARK -->
+<section class="slide paper" data-title="Concorrentes · comparativo de busca" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Concorrentes · Semrush Brasil</span>
+  <h2 class="h2">Todos são fracos em busca por produto. <em>Só a Lion paga por anúncio.</em></h2>
+  <div class="grid g3 mt40" style="gap:36px">
+    <div class="rv">
+      <div class="label">Tráfego orgânico / mês</div>
+      <div class="hbars mt24">
+        <div class="hb" style="grid-template-columns:150px 1fr 70px"><span class="nm">Master Pumps</span><div class="tr"><div class="fl grow" style="width:100%"></div></div><span class="vl">1,5 mil</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 70px"><span class="nm">Silgan</span><div class="tr"><div class="fl grow" style="width:80%"></div></div><span class="vl">1,2 mil</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 70px"><span class="nm">Aptar</span><div class="tr"><div class="fl grow" style="width:58.8%"></div></div><span class="vl">882</span></div>
+        <div class="hb me" style="grid-template-columns:150px 1fr 70px"><span class="nm">Pump América</span><div class="tr"><div class="fl grow" style="width:21.4%"></div></div><span class="vl">321</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 70px"><span class="nm">Lion Packing</span><div class="tr"><div class="fl grow" style="width:16.3%"></div></div><span class="vl">244</span></div>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="label">Authority Score</div>
+      <div class="hbars mt24">
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Aptar</span><div class="tr"><div class="fl grow" style="width:100%"></div></div><span class="vl">37</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Silgan</span><div class="tr"><div class="fl grow" style="width:91.9%"></div></div><span class="vl">34</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Master Pumps</span><div class="tr"><div class="fl grow" style="width:29.7%"></div></div><span class="vl">11</span></div>
+        <div class="hb me" style="grid-template-columns:150px 1fr 50px"><span class="nm">Pump América</span><div class="tr"><div class="fl grow" style="width:24.3%"></div></div><span class="vl">9</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Lion Packing</span><div class="tr"><div class="fl grow" style="width:21.6%"></div></div><span class="vl">8</span></div>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="label">Tráfego pago / mês</div>
+      <div class="hbars mt24">
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Lion Packing</span><div class="tr"><div class="fl grow" style="width:100%;background:var(--orange)"></div></div><span class="vl">33</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Master Pumps</span><div class="tr"><div class="fl" style="width:0"></div></div><span class="vl">0</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Silgan</span><div class="tr"><div class="fl" style="width:0"></div></div><span class="vl">0</span></div>
+        <div class="hb" style="grid-template-columns:150px 1fr 50px"><span class="nm">Aptar</span><div class="tr"><div class="fl" style="width:0"></div></div><span class="vl">0</span></div>
+        <div class="hb me" style="grid-template-columns:150px 1fr 50px"><span class="nm">Pump América</span><div class="tr"><div class="fl" style="width:0"></div></div><span class="vl">0</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="glass pad mt40 rv" style="display:flex;gap:22px;align-items:center"><span class="pill">Leitura</span><p class="p">As multinacionais têm autoridade, mas quase ninguém chega a elas pesquisando válvula. A <b>busca por produto em português</b> está mal ocupada, e só a Master Pumps é forte nela.</p></div>
+  <div class="src">Fonte: prints do Semrush (visão geral de domínio, Brasil, 13/12/2026) usados no diagnóstico.</div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+
+<section class="slide paper" data-title="Concorrente · Lion Packing" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Concorrentes · Lion Packing · lionpacking.com.br</span>
+  <h2 class="h2">Lion Packing: <em>A presença digital mais fraca do grupo.</em></h2>
+  <div class="grid mt24" style="grid-template-columns:1fr 520px;gap:32px;align-items:start">
+    <div class="rv" style="position:relative;height:560px">
+      <div class="shot" style="position:absolute;left:0;top:0;width:760px"><img src="{{IMG:lion-overview.jpg}}" alt="Semrush: visão geral de lionpacking.com.br" style="height:330px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · visão geral do domínio</div></div>
+      <div class="shot" style="position:absolute;right:0;bottom:0;width:640px"><img src="{{IMG:lion-keywords.jpg}}" alt="Semrush: palavras-chave de lionpacking.com.br" style="height:250px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · palavras-chave orgânicas</div></div>
+    </div>
+    <div class="rv">
+      <div class="grid g2" style="gap:10px"><div class="glass" style="padding:14px 16px"><div class="label">Authority Score</div><div class="num mt8" style="font-size:34px">8</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego orgânico</div><div class="num mt8" style="font-size:34px">244</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego pago</div><div class="num mt8" style="font-size:34px">33</div></div><div class="glass" style="padding:14px 16px"><div class="label">Visibilidade IA</div><div class="num mt8" style="font-size:34px">14</div></div></div>
+      <p class="p mt24" style="font-size:16px">A Lion tem a presença digital mais fraca do grupo: 244 visitas orgânicas por mês e tráfego em queda desde outubro. Quase tudo vem da busca pela marca ("lion pack" responde por 85% das visitas). Em termos de produto, ela aparece mal: "válvulas spray" está na posição 27 e "válvula espumadora" fica entre a 17 e a 48.</p>
+      <div class="glass pad mt24" style="padding:18px 22px;background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">Oportunidade</div><p class="mt8" style="font-size:17px;line-height:1.45">A busca por produto está aberta, e a Pump América pode ocupar "válvula spray", "espumadora" e "gatilho" com anúncios e páginas em português.</p></div>
+    </div>
+  </div>
+  <div class="src">Números do painel: prints do Semrush (Brasil, 13/12/2026).</div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<section class="slide paper" data-title="Concorrente · Master Pumps" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Concorrentes · Master Pumps · masterpumps.com.br</span>
+  <h2 class="h2">Master Pumps: <em>A referência digital do segmento.</em></h2>
+  <div class="grid mt24" style="grid-template-columns:1fr 520px;gap:32px;align-items:start">
+    <div class="rv" style="position:relative;height:560px">
+      <div class="shot" style="position:absolute;left:0;top:0;width:760px"><img src="{{IMG:master-overview.jpg}}" alt="Semrush: visão geral de masterpumps.com.br" style="height:330px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · visão geral do domínio</div></div>
+      <div class="shot" style="position:absolute;right:0;bottom:0;width:640px"><img src="{{IMG:master-keywords.jpg}}" alt="Semrush: palavras-chave de masterpumps.com.br" style="height:250px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · palavras-chave orgânicas</div></div>
+    </div>
+    <div class="rv">
+      <div class="grid g2" style="gap:10px"><div class="glass" style="padding:14px 16px"><div class="label">Authority Score</div><div class="num mt8" style="font-size:34px">11</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego orgânico</div><div class="num mt8" style="font-size:34px">1,5 mil</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego pago</div><div class="num mt8" style="font-size:34px">0</div></div><div class="glass" style="padding:14px 16px"><div class="label">Visibilidade IA</div><div class="num mt8" style="font-size:34px">28</div></div></div>
+      <p class="p mt24" style="font-size:16px">É a referência digital do segmento e segue crescendo: 1,5 mil visitas orgânicas (+3%), 163 palavras-chave (+16%) e a maior visibilidade em buscas com IA entre os nacionais. Ranqueia bem em termos de produto escritos como o comprador pesquisa, como "espumadoras", "válvula espumadora", "pumps", "válvula dosadora" e "válvula pump".</p>
+      <div class="glass pad mt24" style="padding:18px 22px;background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">Oportunidade</div><p class="mt8" style="font-size:17px;line-height:1.45">Repetir o modelo dela, com páginas de categoria em português, e disputar os termos em que ela não está no topo. O argumento de personalização, que a Master não usa, é o diferencial.</p></div>
+    </div>
+  </div>
+  <div class="src">Números do painel: prints do Semrush (Brasil, 13/12/2026).</div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<section class="slide paper" data-title="Concorrente · Silgan" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Concorrentes · Silgan · silgandispensing.com</span>
+  <h2 class="h2">Silgan: <em>Autoridade de multinacional, pouca busca por produto.</em></h2>
+  <div class="grid mt24" style="grid-template-columns:1fr 520px;gap:32px;align-items:start">
+    <div class="rv" style="position:relative;height:560px">
+      <div class="shot" style="position:absolute;left:0;top:0;width:760px"><img src="{{IMG:silgan-overview.jpg}}" alt="Semrush: visão geral de silgandispensing.com" style="height:330px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · visão geral do domínio</div></div>
+      <div class="shot" style="position:absolute;right:0;bottom:0;width:640px"><img src="{{IMG:silgan-keywords.jpg}}" alt="Semrush: palavras-chave de silgandispensing.com" style="height:250px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · palavras-chave orgânicas</div></div>
+    </div>
+    <div class="rv">
+      <div class="grid g2" style="gap:10px"><div class="glass" style="padding:14px 16px"><div class="label">Authority Score</div><div class="num mt8" style="font-size:34px">34</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego orgânico</div><div class="num mt8" style="font-size:34px">1,2 mil</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego pago</div><div class="num mt8" style="font-size:34px">0</div></div><div class="glass" style="padding:14px 16px"><div class="label">Visibilidade IA</div><div class="num mt8" style="font-size:34px">33</div></div></div>
+      <p class="p mt24" style="font-size:16px">Tem autoridade de multinacional (Authority Score 34 e 93,9 mil backlinks), mas só 1,2 mil visitas orgânicas no Brasil, e esse número está caindo. As buscas que trazem visitas são institucionais ou de localização, como "silgan jundiaí" e "indústria em mogi das cruzes". Ninguém chega até ela pesquisando válvula, e ela não investe em mídia paga.</p>
+      <div class="glass pad mt24" style="padding:18px 22px;background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">Oportunidade</div><p class="mt8" style="font-size:17px;line-height:1.45">A Silgan não captura quem procura produto em português, e esse espaço pode ser da Pump América.</p></div>
+    </div>
+  </div>
+  <div class="src">Números do painel: prints do Semrush (Brasil, 13/12/2026).</div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<section class="slide paper" data-title="Concorrente · Aptar" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Concorrentes · Aptar · aptar.com</span>
+  <h2 class="h2">Aptar: <em>A maior autoridade do grupo, quase só marca e endereço.</em></h2>
+  <div class="grid mt24" style="grid-template-columns:1fr 520px;gap:32px;align-items:start">
+    <div class="rv" style="position:relative;height:560px">
+      <div class="shot" style="position:absolute;left:0;top:0;width:760px"><img src="{{IMG:aptar-overview.jpg}}" alt="Semrush: visão geral de aptar.com" style="height:330px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · visão geral do domínio</div></div>
+      <div class="shot" style="position:absolute;right:0;bottom:0;width:640px"><img src="{{IMG:aptar-keywords.jpg}}" alt="Semrush: palavras-chave de aptar.com" style="height:250px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · palavras-chave orgânicas</div></div>
+    </div>
+    <div class="rv">
+      <div class="grid g2" style="gap:10px"><div class="glass" style="padding:14px 16px"><div class="label">Authority Score</div><div class="num mt8" style="font-size:34px">37</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego orgânico</div><div class="num mt8" style="font-size:34px">882</div></div><div class="glass" style="padding:14px 16px"><div class="label">Tráfego pago</div><div class="num mt8" style="font-size:34px">0</div></div><div class="glass" style="padding:14px 16px"><div class="label">Visibilidade IA</div><div class="num mt8" style="font-size:34px">18</div></div></div>
+      <p class="p mt24" style="font-size:16px">Tem a maior autoridade do grupo (Authority Score 37 e 142 mil backlinks), mas só 882 visitas orgânicas no Brasil, quase todas de marca e de endereço ("aptar brasil", "aptar cajamar"). Também não faz mídia paga. Nas buscas com IA, é citada por fontes como o LinkedIn e a ABRE.</p>
+      <div class="glass pad mt24" style="padding:18px 22px;background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">Oportunidade</div><p class="mt8" style="font-size:17px;line-height:1.45">Disputar a busca por produto que a Aptar ignora e reforçar a presença da Pump America no LinkedIn e na ABRE para ganhar autoridade e aparecer nas respostas de IA.</p></div>
+    </div>
+  </div>
+  <div class="src">Números do painel: prints do Semrush (Brasil, 13/12/2026).</div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+
+<!-- 15 COMPARATIVO -->
+<section class="slide paper" data-title="Comparativo" data-act="1">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Comparativo</span>
+  <h2 class="h2">Cada concorrente joga um jogo. <em>Nem todos são disputa.</em></h2>
+  <div class="grid g3 mt40" style="gap:18px">
+    <div class="glass pad rv" style="border-top:6px solid var(--red)"><div class="row" style="justify-content:space-between;align-items:center"><div class="h3">Master Pumps</div><span class="pill">Mais próximo</span></div><div class="label mt8">Fabricante nacional</div><p class="p mt16" style="font-size:16px">Usa o mesmo argumento de fabricação própria, com mais tempo de mercado.</p></div>
+    <div class="glass pad rv" style="border-top:6px solid var(--orange)"><div class="row" style="justify-content:space-between;align-items:center"><div class="h3">Lion Packing</div><span class="pill o">Outro público</span></div><div class="label mt8">Fabricante e e-commerce</div><p class="p mt16" style="font-size:16px">“Direto da fábrica”, “Sem pedido mínimo”, preço de atacado e 5% de desconto no Pix. Anuncia no Google (busca e Shopping) e no Meta. Joga com preço e conveniência para marcas pequenas.</p></div>
+    <div class="glass pad rv" style="border-top:6px solid var(--green)"><div class="row" style="justify-content:space-between;align-items:center"><div class="h3">Elyplast</div><span class="pill g">Destino possível</span></div><div class="label mt8">Distribuidor</div><p class="p mt16" style="font-size:16px">“Pedido mínimo R$ 200” e orçamento pelo WhatsApp. Atende o cliente pequeno e pode ser o destino da demanda abaixo do mínimo.</p></div>
+    <div class="glass pad rv" style="border-top:6px solid var(--ink)"><div class="row" style="justify-content:space-between;align-items:center"><div class="h3">Embagel</div><span class="pill k">Contraste</span></div><div class="label mt8">Importadora desde 1997</div><p class="p mt16" style="font-size:16px">Forte presença orgânica. Representa o importado do qual a Pump América quer se diferenciar.</p></div>
+    <div class="glass pad rv" style="border-top:6px solid #5E8AB4;grid-column:span 2"><div class="row" style="justify-content:space-between;align-items:center"><div class="h3">Aptar e Silgan</div><span class="pill k">Régua de qualidade</span></div><div class="label mt8">Multinacionais</div><p class="p mt16" style="font-size:16px">Servem de régua de qualidade e de marca premium, não de disputa de mídia.</p></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span class="cur">Diagnóstico</span><span>Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 16 DIVISOR ATO 2 -->
+<section class="slide dark" data-title="Ato 2 · Estratégia" data-act="2">
+  {{TOPO}}
+  <div style="position:absolute;right:88px;top:50%;transform:translateY(-50%);font-family:var(--display);font-size:520px;line-height:.8;color:rgba(255,151,42,.10);letter-spacing:-.06em">02</div>
+  <div style="position:relative;margin-top:200px">
+    <span class="kicker"><span class="dot"></span>Ato 2</span>
+    <h2 class="h-mega mt24">Estratégia</h2>
+    <p class="lede" style="max-width:820px">Com quem vamos falar, com que voz, e o PEMD do tráfego pago.</p>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 17 PERSONA MARINA -->
+<section class="slide paper" data-title="Persona · Marina Costa" data-act="2">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Com quem vamos falar · Persona 1 · Cosméticos</span>
+  <div class="grid mt24" style="grid-template-columns:430px 1fr;gap:44px;align-items:start">
+    <div class="rv">
+      <div style="border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.4)"><img src="{{IMG:persona-marina.jpg}}" alt="Marina Costa" style="width:100%;height:400px;object-fit:cover;object-position:center 25%;display:block"></div>
+      <div class="h2" style="margin-top:20px;font-size:44px">Marina Costa, <em>38</em></div>
+      <div class="grid mt16" style="gap:6px;font-size:15.5px;color:var(--ink-2)">
+        <div><b>Profissão:</b> compradora em uma indústria de cosméticos</div>
+        <div><b>Localização:</b> Grande São Paulo</div>
+        <div><b>Empresa:</b> médio porte, de 50 a 300 funcionários, compra 10 mil válvulas por pedido</div>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="glass pad" style="padding:22px 26px"><div class="label">Estilo de vida</div><p class="p mt8" style="font-size:16.5px">Rotina corrida entre cotações, prazos de produção e lançamentos. Responde à fábrica, e qualquer atraso de fornecedor cai no colo dela.</p></div>
+      <div class="glass pad mt16" style="padding:22px 26px"><div class="label">Comportamento</div><p class="p mt8" style="font-size:16.5px">Pesquisa fornecedor no Google com termos técnicos (“válvula pump 24/410”), pede catálogo e amostra, valoriza indicação e visita feiras do setor. Só fecha depois que o P&amp;D aprova a amostra.</p></div>
+      <div class="grid g2 mt16" style="gap:16px">
+        <div class="glass pad" style="padding:20px 24px"><div class="col-h">Dores</div><div class="li">Medo de parar a linha de envase por falta de válvula</div><div class="li">Atraso e incerteza de prazo com itens importados</div><div class="li">Lote com defeito ou válvula incompatível com o frasco</div><div class="li">Fornecedores que não personalizam ou exigem volumes de container</div></div>
+        <div class="glass pad" style="padding:20px 24px;background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff"><div class="col-h" style="color:#fff;border-color:rgba(255,255,255,.5)">Como a Pump América ajuda</div><div class="li" style="color:#fff">Produção nacional, com mais previsibilidade de prazo do que a importação</div><div class="li" style="color:#fff">Personalização de cor, hot stamping e corte de pescante a partir de 2 mil unidades</div><div class="li" style="color:#fff">Controle de qualidade próprio e suporte técnico junto ao P&amp;D</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 18 PERSONA ROBERTO -->
+<section class="slide paper" data-title="Persona · Roberto Almeida" data-act="2">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Com quem vamos falar · Persona 2 · Saneantes</span>
+  <div class="grid mt24" style="grid-template-columns:430px 1fr;gap:44px;align-items:start">
+    <div class="rv">
+      <div style="border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.4)"><img src="{{IMG:persona-roberto.jpg}}" alt="Roberto Almeida" style="width:100%;height:400px;object-fit:cover;object-position:center 25%;display:block"></div>
+      <div class="h2" style="margin-top:20px;font-size:44px">Roberto Almeida, <em>45</em></div>
+      <div class="grid mt16" style="gap:6px;font-size:15.5px;color:var(--ink-2)">
+        <div><b>Profissão:</b> gerente de suprimentos em uma indústria de saneantes e produtos de limpeza</div>
+        <div><b>Localização:</b> interior de São Paulo</div>
+        <div><b>Empresa:</b> médio a grande porte, linhas de alto giro, compra de 50 mil a 100 mil gatilhos e mini gatilhos por ano</div>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="glass pad" style="padding:22px 26px"><div class="label">Estilo de vida</div><p class="p mt8" style="font-size:16.5px">Vive de planilha, estoque mínimo e cronograma de produção. A cobrança dele é a linha nunca parar, sempre com o menor custo possível. Negocia o tempo todo e não tem paciência para fornecedor que some depois da venda.</p></div>
+      <div class="glass pad mt16" style="padding:22px 26px"><div class="label">Comportamento</div><p class="p mt8" style="font-size:16.5px">Já tem fornecedores e compara preço com o importado a cada cotação. Troca de fornecedor quando há atraso, defeito ou falta de resposta. Confia em indicação do setor e em fornecedor que entrega com constância.</p></div>
+      <div class="grid g2 mt16" style="gap:16px">
+        <div class="glass pad" style="padding:20px 24px"><div class="col-h">Dores</div><div class="li">Pressão constante por preço, sem poder abrir mão de qualidade</div><div class="li">Ruptura de estoque quando o importado atrasa no porto</div><div class="li">Gatilho com vazamento ou falha, que gera reclamação no varejo</div><div class="li">Fornecedor que não acompanha a demanda nos picos de venda</div></div>
+        <div class="glass pad" style="padding:20px 24px;background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff"><div class="col-h" style="color:#fff;border-color:rgba(255,255,255,.5)">Como a Pump América ajuda</div><div class="li" style="color:#fff">Produção nacional, sem depender de navio nem de câmbio</div><div class="li" style="color:#fff">Recorrência organizada, com reposição mensal ou bimestral planejada junto ao comercial</div><div class="li" style="color:#fff">Controle de qualidade próprio e atendimento direto da fábrica</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 19 ARQUÉTIPO CRIADOR -->
+<section class="slide paper" data-title="Arquétipo · Criador" data-act="2">
+  {{TOPO}}
+  <div class="grid" style="grid-template-columns:600px 1fr;gap:48px;align-items:start">
+    <div class="rv">
+      <span class="kicker"><span class="dot"></span>Arquétipo · Cosméticos</span>
+      <h2 class="h-mega" style="font-size:100px;margin-top:16px">Criador</h2>
+      <p class="lede" style="font-size:20px;margin-top:10px">A voz da personalização, da precisão e da parceria técnica.</p>
+      <div style="border-radius:28px;overflow:hidden;margin-top:28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.4)"><img src="{{IMG:arq-criador.jpg}}" alt="Ilustração do arquétipo Criador" style="width:100%;height:340px;object-fit:cover;display:block"></div>
+    </div>
+    <div class="rv">
+      <div class="glass pad" style="padding:22px 26px"><div class="label">Papel na comunicação</div><p class="p mt8" style="font-size:16px">Representar personalização, domínio técnico e parceria para quem precisa de uma válvula que funcione na linha e valorize o produto. A Pump América aparece como quem <b>desenvolve junto com o P&amp;D do cliente</b>: transforma um componente genérico em parte da identidade da marca, com cor, acabamento e especificação certos e fabricação nacional.</p></div>
+      <div class="grid g2 mt16" style="gap:16px">
+        <div class="glass pad" style="padding:20px 24px"><div class="col-h">Tom de voz</div><div class="li">Técnico e concreto: rosca, vazão, cor, acabamento, lote mínimo.</div><div class="li">Colaborativo: “desenvolvemos com o seu time”, “a válvula da sua marca”.</div><div class="li">Seguro e objetivo, sem promessa que a fábrica não cumpre.</div><div class="li">Mostra o processo, não só o produto pronto.</div><div class="li">Evita adjetivos vagos e linguagem de varejo.</div></div>
+        <div class="glass pad" style="padding:20px 24px"><div class="col-h">Conteúdos educativos</div><div class="li">Personalização acontecendo: troca de cor, hot stamping, corte de pescante.</div><div class="li">Prova de fábrica: injeção e montagem em Linhares.</div><div class="li">Teste de qualidade e inspeção do lote.</div><div class="li">Antes e depois: válvula padrão × válvula na cor da marca.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 20 ARQUÉTIPO GOVERNANTE -->
+<section class="slide paper" data-title="Arquétipo · Governante" data-act="2">
+  {{TOPO}}
+  <div class="grid" style="grid-template-columns:600px 1fr;gap:48px;align-items:start">
+    <div class="rv">
+      <span class="kicker"><span class="dot"></span>Arquétipo · Saneantes</span>
+      <h2 class="h-mega" style="font-size:100px;margin-top:16px">Governante</h2>
+      <p class="lede" style="font-size:20px;margin-top:10px">A voz do controle, da qualidade e da entrega garantida.</p>
+      <div style="border-radius:28px;overflow:hidden;margin-top:28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.4)"><img src="{{IMG:arq-governante.jpg}}" alt="Ilustração do arquétipo Governante" style="width:100%;height:340px;object-fit:cover;display:block"></div>
+    </div>
+    <div class="rv">
+      <div class="glass pad" style="padding:22px 26px"><div class="label">Papel na comunicação</div><p class="p mt8" style="font-size:16px">Responder ao maior medo do comprador: <b>parar a linha</b>. A Pump América aparece como indústria organizada, com fábrica própria, controle de qualidade e processo, que entrega o que promete. É o que sustenta o posicionamento de <b>premium acessível</b>.</p></div>
+      <div class="grid g2 mt16" style="gap:16px">
+        <div class="glass pad" style="padding:20px 24px"><div class="col-h">Tom de voz</div><div class="li">Firme e confiável, de indústria para indústria.</div><div class="li">Fala de padrão, prazo e processo, com números quando houver.</div><div class="li">Calmo e seguro: transmite controle da operação.</div><div class="li">Evita urgência comercial e promessa de prazo sem aval da produção.</div></div>
+        <div class="glass pad" style="padding:20px 24px"><div class="col-h">Conteúdos para os criativos</div><div class="li">Controle de qualidade em ação: teste, inspeção, laudo.</div><div class="li">Escala: linha de produção, estoque organizado, expedição.</div><div class="li">Prova social de clientes industriais, com autorização.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 21 DIVISOR PEMD -->
+<section class="slide" data-title="PEMD · tráfego pago" data-act="2" style="background:#151515;color:#fff">
+  {{TOPO}}
+  <div style="position:relative;margin-top:150px">
+    <span class="kicker" style="color:var(--orange)"><span class="dot"></span>Tráfego pago</span>
+    <h2 class="h-mega mt24" style="color:var(--orange);font-size:180px">PEMD</h2>
+    <div class="grid g4 mt40" style="gap:16px;max-width:1300px">
+      <div class="glass pad" style="padding:20px"><div class="num or-t" style="font-size:44px">P</div><div class="h4 mt8" style="color:#fff">Problema</div></div>
+      <div class="glass pad" style="padding:20px"><div class="num or-t" style="font-size:44px">E</div><div class="h4 mt8" style="color:#fff">Estratégia</div></div>
+      <div class="glass pad" style="padding:20px"><div class="num or-t" style="font-size:44px">M</div><div class="h4 mt8" style="color:#fff">Metodologia</div></div>
+      <div class="glass pad" style="padding:20px"><div class="num or-t" style="font-size:44px">D</div><div class="h4 mt8" style="color:#fff">Direcionamento</div></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 22 P CENÁRIO -->
+<section class="slide paper" data-title="P · O cenário antes de investir" data-act="2">
+  {{TOPO}}
+  <span class="pmd">P — PROBLEMA</span>
+  <h2 class="h2">O cenário <em>antes de investir.</em></h2>
+  <div class="grid g2 mt32" style="gap:24px">
+    <div class="glass pad rv" style="padding:24px 28px;border-top:6px solid var(--green)"><div class="col-h" style="color:var(--green);border-color:var(--green)">O que já sabemos</div>
+      <div class="li">Fábrica própria em Linhares-ES, com tecnologia Sun-Rain e personalização a partir de 2 mil unidades (10 mil para cor).</div>
+      <div class="li">Carteira concentrada em saneantes; o crescimento desejado é em cosméticos.</div>
+      <div class="li">Anúncios anteriores atraíram quem procurava frasco, não válvula.</div>
+      <div class="li">60% da carteira está em SP; representantes migrando para vendedores CLT.</div>
+      <div class="li">A busca por produto em português está mal ocupada; só a Master Pumps é forte.</div>
+    </div>
+    <div class="glass pad rv" style="padding:24px 28px;border-top:6px solid var(--red)"><div class="col-h">Lacunas</div>
+      <div class="li">Sem CRM: não há histórico de origem, conversão nem motivo de perda.</div>
+      <div class="li">Rastreamento do site e dos formulários a confirmar.</div>
+      <div class="li">Capacidade em ampliação, mas a folga por linha e o prazo praticável não foram informados.</div>
+      <div class="li">Sem designer interno hoje, mas previsão de início em 2027 (Fagner irá suprir a demanda inicialmente).</div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 23 P O QUE ESTÁ EM JOGO -->
+<section class="slide dark" data-title="P · O que está em jogo" data-act="2">
+  {{TOPO}}
+  <span class="pmd" style="background:var(--orange);color:#2B231C">P — PROBLEMA</span>
+  <h2 class="h2">O que está <em>em jogo.</em></h2>
+  <div class="grid g4 mt48" style="gap:18px">
+    <div class="glass pad rv" style="min-height:320px;background:linear-gradient(160deg,#C9203A,#9C0E25)"><div class="num" style="font-size:110px;color:#fff">30</div><p class="p mt16" style="color:rgba(255,255,255,.9)">leads qualificados em 90 dias, aceitando CPL maior por lead melhor</p></div>
+    <div class="glass pad rv" style="min-height:320px"><div class="num or-t" style="font-size:110px">&gt;40%</div><p class="p mt16">de taxa de qualificação</p><span class="pill w mt16">hipótese</span></div>
+    <div class="glass pad rv" style="min-height:320px"><div class="num or-t" style="font-size:96px">R$ 2,5k</div><p class="p mt16">de verba mensal inicial, concentrada no Google Ads</p></div>
+    <div class="glass pad rv" style="min-height:320px"><div class="num or-t" style="font-size:110px">1 em 3</div><p class="p mt16">leads qualificados vindos de cosméticos</p><span class="pill w mt16">hipótese</span></div>
+  </div>
+  <p class="lede mt40" style="font-size:18px">A verba pode subir em meses de feira, após avaliar resultados. Metas marcadas como hipótese serão revistas no dia 30, com a linha de base medida.</p>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 24 E FOCO -->
+<section class="slide paper" data-title="E · Foco" data-act="2">
+  {{TOPO}}
+  <span class="pmd">E — ESTRATÉGIA</span>
+  <h2 class="h2">Foco: <em>onde, o quê e para quem.</em></h2>
+  <div class="grid mt32" style="grid-template-columns:420px 1fr;gap:36px;align-items:start">
+    <div class="glass pad rv" style="background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff;padding:30px">
+      <div class="label" style="color:rgba(255,255,255,.75)">Praça</div>
+      <div class="num" style="font-size:120px;line-height:.9;margin-top:10px">60%</div>
+      <div class="h3">da carteira está em São Paulo</div>
+      <p class="mt16" style="font-size:16.5px;line-height:1.45;opacity:.9">São Paulo primeiro. Nordeste como expansão futura; campanhas regionais em meses de feira.</p>
+    </div>
+    <div class="grid" style="gap:16px">
+      <div class="glass pad rv"><div class="label">Produto</div><div class="row mt16" style="gap:10px;flex-wrap:wrap"><span class="pill">Pump 303</span><span class="pill">Gatilho</span><span class="pill">Mini gatilho</span><span class="pill">Spray (com hot stamping)</span><span class="pill o">Personalização de cor</span></div></div>
+      <div class="glass pad rv"><div class="label">Público</div><p class="p mt8">Indústrias que fabricam ou envasam produto próprio e compram 2 mil unidades ou mais por pedido. <b>Prioridade: cosméticos.</b></p></div>
+      <div class="glass pad rv" style="border:2px dashed rgba(192,24,49,.4);background:rgba(255,255,255,.6)"><div class="label red-t">Fora do foco</div><p class="p mt8">Marcas pequenas abaixo do lote mínimo, que vão ser direcionadas a distribuidores.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 25 E CANAIS -->
+<section class="slide paper" data-title="E · Canais" data-act="2">
+  {{TOPO}}
+  <span class="pmd">E — ESTRATÉGIA</span>
+  <h2 class="h2">Google captura quem procura válvula. <em>Meta lembra a marca.</em></h2>
+  <div class="grid mt40" style="grid-template-columns:1.6fr 1fr;gap:22px">
+    <div class="glass pad rv" style="min-height:420px;background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff;padding:34px">
+      <div class="label" style="color:rgba(255,255,255,.75)">Google Ads · maior parte dos R$ 2,5 mil</div>
+      <div class="num" style="font-size:64px;margin-top:14px">Pesquisa</div>
+      <p class="mt16" style="font-size:19px;line-height:1.45;opacity:.92">Por termos de produto em português.</p>
+      <div class="grid mt24" style="gap:10px;max-width:560px">
+        <div style="background:#fff;color:#202124;border-radius:999px;padding:12px 20px;font-family:Arial,sans-serif;font-size:17px">🔍 válvula pump 24/410</div>
+        <div style="background:#fff;color:#202124;border-radius:999px;padding:12px 20px;font-family:Arial,sans-serif;font-size:17px">🔍 válvula spray</div>
+        <div style="background:#fff;color:#202124;border-radius:999px;padding:12px 20px;font-family:Arial,sans-serif;font-size:17px">🔍 gatilho para frasco</div>
+      </div>
+    </div>
+    <div class="glass pad rv" style="min-height:420px;padding:34px">
+      <div class="label">Meta Ads · parcela menor</div>
+      <div class="num" style="font-size:52px;margin-top:14px;color:var(--ink)">Remarketing</div>
+      <p class="p mt16" style="font-size:18px">Remarketing e alcance institucional em SP.</p>
+      <div class="glass mt24" style="padding:16px 20px;background:var(--paper-2)"><p style="font-size:17px;line-height:1.4">O objetivo é <b>lembrança de marca</b>, não lead.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 26 E COMO SUBIR -->
+<section class="slide paper" data-title="E · Como subir as campanhas" data-act="2">
+  {{TOPO}}
+  <span class="pmd">E — ESTRATÉGIA</span>
+  <h2 class="h2">Como subir as campanhas.</h2>
+  <div class="grid g4 mt48" style="gap:16px">
+    <div class="glass pad rv" style="min-height:400px"><div class="num red-t" style="font-size:56px">01</div><div class="h3 mt16">Objetivo</div><p class="p mt16">Pedido de cotação qualificado, não volume de contatos.</p></div>
+    <div class="glass pad rv" style="min-height:400px"><div class="num red-t" style="font-size:56px">02</div><div class="h3 mt16">Anúncio</div><p class="p mt16">Especificação técnica, fabricação nacional e personalização, com “válvula” e o lote mínimo no texto e “frasco” negativado. Sem preço e sem promessa de prazo.</p></div>
+    <div class="glass pad rv" style="min-height:400px"><div class="num red-t" style="font-size:56px">03</div><div class="h3 mt16">Estrutura</div><p class="p mt16">Uma campanha de pesquisa por família (pump, gatilho/mini gatilho, spray), uma de marca e remarketing no Meta.</p></div>
+    <div class="glass pad rv" style="min-height:400px"><div class="num red-t" style="font-size:56px">04</div><div class="h3 mt16">Página de destino</div><p class="p mt16">Uma por família, com formulário que pede CNPJ, segmento, produto, volume, cor e prazo.</p></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 27 E PÚBLICOS -->
+<section class="slide paper" data-title="E · Públicos a trabalhar" data-act="2">
+  {{TOPO}}
+  <span class="pmd">E — ESTRATÉGIA</span>
+  <h2 class="h2">Públicos a trabalhar, <em>cada um com sua voz.</em></h2>
+  <div class="grid g3 mt40" style="gap:20px">
+    <div class="glass rv" style="overflow:hidden"><div style="height:200px;background:url({{IMG:persona-marina.jpg}}) center 25%/cover"></div><div class="pad"><span class="pill">Cosméticos · prioridade</span><p class="p mt16">Compradora de embalagens em indústria média da Grande SP.</p><div class="glass mt16" style="padding:14px 18px;background:var(--paper-2)"><div class="label">Mensagem</div><p class="p mt8" style="font-size:15.5px">Personalização e parceria com o P&amp;D (arquétipo <b>Criador</b>).</p></div></div></div>
+    <div class="glass rv" style="overflow:hidden"><div style="height:200px;background:url({{IMG:persona-roberto.jpg}}) center 25%/cover"></div><div class="pad"><span class="pill k">Saneantes · base atual</span><p class="p mt16">Gerente de suprimentos de linha de alto giro.</p><div class="glass mt16" style="padding:14px 18px;background:var(--paper-2)"><div class="label">Mensagem</div><p class="p mt8" style="font-size:15.5px">Constância, qualidade e independência do importado (arquétipo <b>Governante</b>).</p></div></div></div>
+    <div class="glass rv" style="overflow:hidden"><div style="height:200px;background:var(--ink-2);display:flex;align-items:center;justify-content:center"><span class="num" style="font-size:64px;color:var(--orange)">RMK</span></div><div class="pad"><span class="pill o">Remarketing</span><p class="p mt16">Quem visitou a página de produto ou o site.</p><div class="glass mt16" style="padding:14px 18px;background:var(--paper-2)"><div class="label">Mensagem</div><p class="p mt8" style="font-size:15.5px">Processo de fábrica e controle de qualidade.</p></div></div></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 28 M DO CLIQUE AO PEDIDO -->
+<section class="slide dark" data-title="M · Do clique ao pedido" data-act="2">
+  {{TOPO}}
+  <span class="pmd" style="background:var(--orange);color:#2B231C">M — METODOLOGIA</span>
+  <h2 class="h2">Do clique <em>ao pedido.</em></h2>
+  <div class="mt48 rv" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative">
+    <div style="position:absolute;left:8%;right:8%;top:58px;height:4px" class="bar-accent grow"></div>
+    <div style="text-align:center;padding:0 14px;position:relative"><div style="width:116px;height:116px;border-radius:50%;margin:0 auto;background:#2a221b;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:40px;color:var(--orange)">01</div><div class="h3 mt16" style="color:#fff">Aquisição</div><p class="p mt8" style="font-size:16px">Anúncio no Google, página do produto e formulário com filtros de qualificação.</p></div>
+    <div style="text-align:center;padding:0 14px;position:relative"><div style="width:116px;height:116px;border-radius:50%;margin:0 auto;background:#2a221b;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:40px;color:var(--orange)">02</div><div class="h3 mt16" style="color:#fff">Pré-atendimento</div><p class="p mt8" style="font-size:16px">Lead entra no CRM com origem e é classificado por CNPJ, volume, segmento e região. Abaixo do mínimo vai para um distribuidor.</p></div>
+    <div style="text-align:center;padding:0 14px;position:relative"><div style="width:116px;height:116px;border-radius:50%;margin:0 auto;background:#2a221b;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:40px;color:var(--orange)">03</div><div class="h3 mt16" style="color:#fff">Atendimento</div><p class="p mt8" style="font-size:16px">Vendedor CLT cota, envia amostra para o P&amp;D aprovar e confirma o prazo com a produção antes da proposta.</p></div>
+    <div style="text-align:center;padding:0 14px;position:relative"><div style="width:116px;height:116px;border-radius:50%;margin:0 auto;background:var(--red);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:40px;color:#fff">04</div><div class="h3 mt16" style="color:#fff">Feedback</div><p class="p mt8" style="font-size:16px">Ganho ou perda com motivo registrado. Os dados ajustam palavras-chave, anúncios e filtros toda semana.</p></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 29 M VERBA METAS INDICADORES -->
+<section class="slide paper" data-title="M · Verba, metas e indicadores" data-act="2">
+  {{TOPO}}
+  <span class="pmd">M — METODOLOGIA</span>
+  <h2 class="h2">Verba, metas <em>e indicadores.</em></h2>
+  <div class="glass mt32 rv" style="padding:10px 26px">
+    <table class="t" style="font-size:17px">
+      <tr><th style="width:40%">Indicador</th><th>Meta</th><th style="width:20%">Fonte</th></tr>
+      <tr><td class="strong">Verba mensal</td><td>R$ 2.500 (Google maior, Meta menor)</td><td>Reunião 09/12</td></tr>
+      <tr><td class="strong">Leads qualificados</td><td><b class="red-t">30 em 90 dias</b></td><td>CRM</td></tr>
+      <tr><td class="strong">Taxa de qualificação</td><td>&gt; 40% <span class="pill o">hipótese</span></td><td>CRM</td></tr>
+      <tr><td class="strong">Leads de cosméticos</td><td>1 em 3 qualificados <span class="pill o">hipótese</span></td><td>CRM</td></tr>
+      <tr><td class="strong">Custo por lead qualificado</td><td>Medir baseline</td><td>Google Ads + CRM</td></tr>
+      <tr><td class="strong">Leads de mídia registrados no CRM</td><td>100%</td><td>CRM</td></tr>
+      <tr><td class="strong">Alcance em SP e visitantes recorrentes</td><td>Medir baseline no mês 1</td><td>Meta / GA4</td></tr>
+      <tr><td class="strong">Propostas com prazo validado pela produção</td><td>100%</td><td>CRM</td></tr>
+    </table>
+  </div>
+  <div class="glass pad mt24 rv" style="display:flex;gap:18px;align-items:center;background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><span class="pill w">Meta de negócio</span><span style="font-size:18px">Pedido fechado e entregue no prazo. CPL e CTR acompanham os anúncios, não definem sucesso.</span></div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 30 D GESTÃO TRANSPARENTE -->
+<section class="slide paper" data-title="D · Gestão transparente" data-act="2">
+  {{TOPO}}
+  <span class="pmd">D — DIRECIONAMENTO</span>
+  <h2 class="h2">Gestão <em>transparente.</em></h2>
+  <div class="grid g4 mt48" style="gap:16px">
+    <div class="glass pad rv" style="min-height:360px"><div class="num red-t" style="font-size:48px">01</div><div class="h4 mt16" style="font-size:21px">Planejamento e execução</div><p class="p mt16">Campanhas, criativos e páginas aprovados com o cliente antes de ir ao ar.</p></div>
+    <div class="glass pad rv" style="min-height:360px"><div class="num red-t" style="font-size:48px">02</div><div class="h4 mt16" style="font-size:21px">Otimização contínua</div><p class="p mt16">Revisão semanal de termos, negativação de buscas de varejo e de “sem pedido mínimo”, ajuste de lances por família.</p></div>
+    <div class="glass pad rv" style="min-height:360px"><div class="num red-t" style="font-size:48px">03</div><div class="h4 mt16" style="font-size:21px">Análise e relatórios</div><p class="p mt16">Relatório mensal que cruza mídia e CRM: lead, qualificado, proposta, pedido.</p></div>
+    <div class="glass pad rv" style="min-height:360px"><div class="num red-t" style="font-size:48px">04</div><div class="h4 mt16" style="font-size:21px">Visão estratégica</div><p class="p mt16">Reunião semanal entre marketing, comercial e produção para alinhar demanda e capacidade.</p></div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 31 D CRITÉRIOS -->
+<section class="slide paper" data-title="D · Critérios para avançar" data-act="2">
+  {{TOPO}}
+  <span class="pmd">D — DIRECIONAMENTO</span>
+  <h2 class="h2">Critérios <em>para avançar.</em></h2>
+  <div class="grid g3 mt40" style="gap:20px">
+    <div class="glass rv big" style="overflow:hidden;min-height:320px"><div style="background:#1E7A3E;color:#fff;padding:18px 24px"><div class="h3">Para ir ao ar</div></div><div class="pad"><div class="li">CRM ativo parcialmente.</div><div class="li">Rastreamento de formulário e WhatsApp validado.</div></div></div>
+    <div class="glass rv big" style="overflow:hidden;min-height:320px"><div style="background:var(--orange);color:#2B231C;padding:18px 24px"><div class="h3">Para aumentar a verba</div></div><div class="pad"><div class="li">Taxa de qualificação de 40% ou mais por 4 semanas.</div><div class="li">Capacidade livre confirmada pela fábrica.</div></div></div>
+    <div class="glass rv big" style="overflow:hidden;min-height:320px"><div style="background:var(--red);color:#fff;padding:18px 24px"><div class="h3">Para pausar ou recuar</div></div><div class="pad"><div class="li">Atraso de entrega em pedido vindo da mídia.</div><div class="li">Mais de 60% dos leads abaixo do mínimo ou procurando frasco.</div></div></div>
+  </div>
+  <div class="glass pad mt32 rv" style="display:flex;gap:18px;align-items:center"><span class="pill">Próximo passo</span><p class="p">Validar a divisão da verba e liberar os acessos (Google Ads, GA4, site e Meta).</p></div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span class="cur">Estratégia</span><span>Plano</span></div></div>
+</section>
+
+<!-- 32 DIVISOR ATO 3 -->
+<section class="slide red" data-title="Ato 3 · Plano de 90 dias" data-act="3">
+  {{TOPO}}
+  <div style="position:absolute;right:88px;top:50%;transform:translateY(-50%);font-family:var(--display);font-size:520px;line-height:.8;color:rgba(255,255,255,.08);letter-spacing:-.06em">90</div>
+  <div style="position:relative;margin-top:200px">
+    <span class="kicker"><span class="dot"></span>Ato 3 · Planejamento tático</span>
+    <h2 class="h-mega mt24">Plano de ação<br><em>de 90 dias</em></h2>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act"><span>Diagnóstico</span><span>Estratégia</span><span class="cur">Plano</span></div></div>
+</section>
+
+<!-- 33 VISÃO GERAL -->
+<section class="slide paper" data-title="Visão geral das fases" data-act="3">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Plano de 90 dias</span>
+  <h2 class="h2">Visão geral <em>das fases.</em></h2>
+  <div class="glass mt40 rv" style="padding:40px 40px;min-height:480px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;height:72px;border-radius:14px;overflow:hidden">
+      <div class="grow" style="background:var(--ink-2);color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:700">Dias 1 a 9</div>
+      <div class="grow" style="background:var(--red);color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:700">Dias 10 a 30</div>
+      <div class="grow" style="background:#E0413E;color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:700">Dias 31 a 60</div>
+      <div class="grow" style="background:var(--orange);color:#2B231C;display:flex;align-items:center;padding:0 16px;font-weight:700">Dias 61 a 90</div>
+    </div>
+    <div class="grid g4 mt24" style="gap:16px">
+      <div><div class="num" style="font-size:110px;color:var(--ink-2)">0</div><p class="p mt8" style="font-size:20px">Diagnóstico, acessos e direcionamento.</p></div>
+      <div><div class="num red-t" style="font-size:110px">1</div><p class="p mt8" style="font-size:20px">Estrutura de conversão, CRM e preparação de mídia.</p></div>
+      <div><div class="num" style="font-size:110px;color:#E0413E">2</div><p class="p mt8" style="font-size:20px">Campanhas no ar e validação da demanda.</p></div>
+      <div><div class="num or-t" style="font-size:110px">3</div><p class="p mt8" style="font-size:20px">Consolidação e escala controlada.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span>Estratégia</span><span class="cur">Plano</span></div></div>
+</section>
+
+
+<section class="slide paper" data-title="Fase 0 · Diagnóstico e direcionamento" data-act="3">
+  {{TOPO}}
+  <div class="phase-head">
+    <div><span class="kicker"><span class="dot"></span>Fase 0 · Dias 1 a 9</span><h2 class="h2">Diagnóstico e direcionamento</h2></div>
+    <div class="phase-n" style="color:var(--ink-2)">0</div>
+  </div>
+  <div class="grid mt24" style="grid-template-columns:1.25fr 1fr;gap:24px;align-items:start">
+    <div class="glass rv" style="padding:6px 28px" data-ck="f0"><div class="col-h" style="margin-top:18px">Entregas</div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Acessos: Google Ads, GA4, Tag Manager, site e Meta</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Auditoria de tracking</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Palavras-chave por família, partindo do levantamento já feito pela Pump</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Estrutura básica do CRM criado</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Regra de consulta de capacidade com a produção</div></div></div>
+    <div class="grid rv" style="gap:16px">
+      <div class="glass pad"><div class="col-h">Estrutura de campanhas</div><p class="p" style="font-size:18px">Nenhuma no ar. Só o desenho das campanhas.</p></div>
+      <div class="glass pad" style="background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="col-h" style="color:#fff;border-color:rgba(255,255,255,.5)">Resultado esperado</div><p style="font-size:19px;line-height:1.45">Verba aprovada, definição de lead qualificado aprovada e critérios para ir ao ar acordados.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span>Estratégia</span><span class="cur">Plano</span></div></div>
+</section>
+
+<section class="slide paper" data-title="Fase 1 · Conversão, CRM e preparação de mídia" data-act="3">
+  {{TOPO}}
+  <div class="phase-head">
+    <div><span class="kicker"><span class="dot"></span>Fase 1 · Dias 10 a 30</span><h2 class="h2">Conversão, CRM e preparação de mídia</h2></div>
+    <div class="phase-n" style="color:var(--red)">1</div>
+  </div>
+  <div class="grid mt24" style="grid-template-columns:1.25fr 1fr;gap:24px;align-items:start">
+    <div class="glass rv" style="padding:6px 28px" data-ck="f1"><div class="col-h" style="margin-top:18px">Entregas</div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Funil no CRM: entrada, qualificação, validação técnica e fabril, proposta, negociação, ganho/perda</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Importação da base de clientes do sistema atual</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Distribuição de leads e alerta de oportunidade parada</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Conversões configuradas e roteiros enviados com 2 semanas de antecedência</div></div></div>
+    <div class="grid rv" style="gap:16px">
+      <div class="glass pad"><div class="col-h">Estrutura de campanhas</div><p class="p" style="font-size:18px">Marca e pesquisa por família criadas. Entram no ar no fim da fase, se os critérios forem cumpridos.</p></div>
+      <div class="glass pad" style="background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="col-h" style="color:#fff;border-color:rgba(255,255,255,.5)">Resultado esperado</div><p style="font-size:19px;line-height:1.45">100% dos leads no CRM com origem. Linha de base de site e alcance medida.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span>Estratégia</span><span class="cur">Plano</span></div></div>
+</section>
+
+<section class="slide paper" data-title="Fase 2 · Validação da demanda" data-act="3">
+  {{TOPO}}
+  <div class="phase-head">
+    <div><span class="kicker"><span class="dot"></span>Fase 2 · Dias 31 a 60</span><h2 class="h2">Validação da demanda</h2></div>
+    <div class="phase-n" style="color:#E0413E">2</div>
+  </div>
+  <div class="grid mt24" style="grid-template-columns:1.25fr 1fr;gap:24px;align-items:start">
+    <div class="glass rv" style="padding:6px 28px" data-ck="f2"><div class="col-h" style="margin-top:18px">Entregas</div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Pesquisa no ar em SP e remarketing no Meta</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Revisão semanal de termos e de leads descartados</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Respostas padrão para lote mínimo, personalização e prazo</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Renovação de criativos conforme desempenho</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Agenda e check-in de visita para vendedores externos</div></div></div>
+    <div class="grid rv" style="gap:16px">
+      <div class="glass pad"><div class="col-h">Estrutura de campanhas</div><p class="p" style="font-size:18px">Pesquisa (pump, gatilho/mini gatilho, spray), marca e remarketing.</p></div>
+      <div class="glass pad" style="background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="col-h" style="color:#fff;border-color:rgba(255,255,255,.5)">Resultado esperado</div><p style="font-size:19px;line-height:1.45">Primeiros leads qualificados, taxa de qualificação medida e metas de cosméticos e CPL revistas com dados reais.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span>Estratégia</span><span class="cur">Plano</span></div></div>
+</section>
+
+<section class="slide paper" data-title="Fase 3 · Consolidação" data-act="3">
+  {{TOPO}}
+  <div class="phase-head">
+    <div><span class="kicker"><span class="dot"></span>Fase 3 · Dias 61 a 90</span><h2 class="h2">Consolidação</h2></div>
+    <div class="phase-n" style="color:var(--orange)">3</div>
+  </div>
+  <div class="grid mt24" style="grid-template-columns:1.25fr 1fr;gap:24px;align-items:start">
+    <div class="glass rv" style="padding:6px 28px" data-ck="f3"><div class="col-h" style="margin-top:18px">Entregas</div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Verba nas famílias e termos que mais convertem</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Teste em cosméticos com criativos do arquétipo Criador</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Painel mídia + CRM</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Rotina pós-entrega para recompra e indicação</div></div><div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Plano do próximo ciclo: Nordeste, feiras, LinkedIn e ABRE</div></div></div>
+    <div class="grid rv" style="gap:16px">
+      <div class="glass pad"><div class="col-h">Estrutura de campanhas</div><p class="p" style="font-size:18px">Pesquisa otimizada. A verba só sobe com aprovação da produção.</p></div>
+      <div class="glass pad" style="background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="col-h" style="color:#fff;border-color:rgba(255,255,255,.5)">Resultado esperado</div><p style="font-size:19px;line-height:1.45">30 leads qualificados acumulados, 1 em 3 de cosméticos e nenhum atraso em pedido vindo da mídia.</p></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span>Estratégia</span><span class="cur">Plano</span></div></div>
+</section>
+
+
+<!-- 38 PRÓXIMOS PASSOS -->
+<section class="slide paper" data-title="Próximos passos" data-act="3">
+  {{TOPO}}
+  <span class="kicker"><span class="dot"></span>Plano de 90 dias</span>
+  <h2 class="h2">Próximos <em>passos.</em></h2>
+  <div class="grid g2 mt32" style="gap:24px">
+    <div class="glass rv" style="padding:6px 28px" data-ck="np-pump">
+      <div class="col-h" style="margin-top:18px">Pump América</div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Liberar acessos: Gerenciador de Negócios, Google Ads e Analytics</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Enviar base de clientes e definir usuários do CRM</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Informar capacidade livre por linha e prazo praticável</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Confirmar regiões atendidas além de SP</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Enviar materiais e briefings para os criativos</div></div>
+    </div>
+    <div class="glass rv" style="padding:6px 28px" data-ck="np-uai">
+      <div class="col-h" style="margin-top:18px">Uai Sô!</div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Auditoria de tracking e de palavras-chave</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Desenho do funil e das automações no CRM</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Páginas de destino e roteiros dos anúncios</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Avaliar controle de quilometragem no CRM</div></div>
+      <div class="ck" style="grid-template-columns:34px 1fr"><div class="bx"></div><div class="tx">Relatório de linha de base no dia 30</div></div>
+    </div>
+  </div>
+  <div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act"><span>Diagnóstico</span><span>Estratégia</span><span class="cur">Plano</span></div></div>
+</section>
+
+<!-- 39 ENCERRAMENTO -->
+<section class="slide" data-title="Encerramento" data-act="3" style="background:#151515;color:#fff">
+  <div style="position:absolute;right:0;top:0;bottom:0;width:700px;background:url({{IMG:mascote.jpg}}) right bottom/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 35%);mask-image:linear-gradient(90deg,transparent 0%,#000 35%)"></div>
+  <div style="position:relative;margin-top:240px">
+    <img src="{{IMG:logo_white.png}}" alt="Uai Sô! Marketing com porquê" style="width:520px">
+  </div>
+  <div class="foot"><span></span><span>Pump América · 2026</span></div>
+</section>
+</div></div>
+
+<div id="ui"><div id="prog"></div></div>
+<div id="counter"></div>
+<div id="hint">← → navegar · G índice · P imprimir/PDF</div>
+<button class="navbtn" id="prev" aria-label="Anterior">‹</button>
+<button class="navbtn" id="next" aria-label="Próximo">›</button>
+<div id="grid" aria-label="Índice de slides"></div>
+
+<style>
+.mk{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-family:var(--display);font-size:14px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;box-shadow:0 4px 10px -2px rgba(0,0,0,.25)}
+.mk.st{position:static;flex:none;width:32px;height:32px;font-size:16px}
+</style>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage');
+  var i=0;
+  function fit(){var s=Math.min(window.innerWidth/1600,window.innerHeight/900);stage.style.transform='scale('+s+')';}
+  window.addEventListener('resize',fit);fit();
+  function go(n){
+    n=Math.max(0,Math.min(slides.length-1,n));
+    slides[i].classList.remove('on');i=n;slides[i].classList.add('on');
+    document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+  }
+  var start=parseInt((location.hash||'').slice(1),10);
+  slides[0].classList.add('on');go(isNaN(start)?0:start-1);
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  var grid=document.getElementById('grid');
+  slides.forEach(function(s,k){var b=document.createElement('button');b.innerHTML='<span>'+String(k+1).padStart(2,'0')+'</span>'+s.getAttribute('data-title');b.onclick=function(){grid.classList.remove('open');go(k)};grid.appendChild(b);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+    else if(e.key==='g'||e.key==='G')grid.classList.toggle('open');
+    else if(e.key==='Escape')grid.classList.remove('open');
+    else if(e.key==='p'||e.key==='P')window.print();
+  });
+  var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(i+(d<0?1:-1));tx=null});
+  // checklist (memória local, só neste navegador)
+  var KEY='pump-diag-checklist';var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  document.querySelectorAll('[data-ck]').forEach(function(box){
+    box.querySelectorAll('.ck').forEach(function(row,k){
+      var id=box.getAttribute('data-ck')+'-'+k;if(st[id])row.classList.add('done');
+      row.addEventListener('click',function(){row.classList.toggle('done');st[id]=row.classList.contains('done');try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});
+    });
+  });
+})();
+</script>
+</body>
+</html>
