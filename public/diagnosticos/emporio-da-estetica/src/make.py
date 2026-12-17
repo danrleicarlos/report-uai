@@ -19,7 +19,7 @@ BRANDS = {
 }
 
 SCALE = {"emporio": 1.0, "adcos": 1.0, "extratos": 1.5, "belcol": 1.35, "galderma": 0.5, "alur": 1.0}
-def logo(key, h=40, color="#0A2748", invert=False):
+def logo(key, h=40, color="#190779", invert=False):
     name, style = BRANDS[key]
     fname = f"brand-{key}-white.png" if (invert and (here / "assets" / f"brand-{key}-white.png").exists()) else f"brand-{key}.png"
     f = here / "assets" / fname
@@ -45,7 +45,8 @@ CSS = """
 @font-face{font-family:"Cormorant DS";src:url({{FONT:cormorant-garamond-latin-600-normal.woff2}}) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Manrope DS";src:url({{FONT:manrope-latin-400-normal.woff2}}) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Manrope DS";src:url({{FONT:manrope-latin-700-normal.woff2}}) format("woff2");font-weight:700;font-display:swap}
-:root{--em-navy:#0A2748;--em-navy2:#1E3957;--em-gold:#CBA45D;--em-sand:#E5E2DC}
+@font-face{font-family:"Sora DS";src:url({{FONT:sora-latin-600-normal.woff2}}) format("woff2");font-weight:600;font-display:swap}
+:root{--em-navy:#190779;--em-navy2:#292B50;--em-gold:#7773C7;--em-sand:#E6E5F3}
 .wm{display:inline-block;line-height:1;white-space:nowrap}
 .shot{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 48px -26px rgba(23,20,17,.35);border:1px solid var(--line)}
 .shot img{width:100%;display:block}
@@ -372,27 +373,64 @@ S.append(f'''
 S.append(f'''
 <section class="slide dark" data-title="Branding &amp; Design" data-act="2" style="background:var(--em-navy);color:#fff">
   {{{{TOPO}}}}
+  <img src="{{{{IMG:brand-emporio-symbol-white.png}}}}" alt="" style="position:absolute;right:-120px;top:120px;height:760px;opacity:.09">
   <div style="position:relative;margin-top:110px">
     <div style="margin-bottom:34px">{logo("emporio", 70, invert=True)}</div><span class="kicker" style="color:var(--em-gold)"><span class="dot"></span>Diagnóstico de marca</span>
-    <h2 class="mt24" style="font-family:'Cormorant DS',serif;font-weight:600;font-size:150px;line-height:.9">Branding<br><span style="color:var(--em-gold)">&amp; Design</span></h2>
-    <p class="lede" style="max-width:820px;font-family:'Manrope DS',sans-serif;color:rgba(255,255,255,.82)">Como o Empório se apresenta hoje e a direção visual que traduz o potencial de sofisticação da marca.</p>
+    <h2 class="mt24" style="font-family:'Sora DS',sans-serif;font-weight:600;font-size:140px;line-height:.92;letter-spacing:-.02em">Branding<br><span style="color:var(--em-gold)">&amp; Design</span></h2>
+    <p class="lede" style="max-width:820px;font-family:'Manrope DS',sans-serif;color:rgba(255,255,255,.82)">Como o Empório se apresenta hoje e a direção visual sugerida para a marca.</p>
   </div>
   {fw(2)}
 </section>''')
 
-# O QUE A MARCA É HOJE + ANÁLISE VISUAL
+def chk(q, a, cls):
+    return f'<div class="chk"><span class="q">{q}</span><span class="a {cls}">{a}</span></div>'
+
+# O QUE A MARCA É HOJE
 S.append(f'''
-<section class="slide paper" data-title="Branding · a marca hoje" data-act="2">
+<section class="slide paper" data-title="Branding · o que a marca é hoje" data-act="2">
   {{{{TOPO}}}}
   <span class="kicker"><span class="dot"></span>Branding · o que a marca é hoje</span>
-  <h2 class="h2">Uma marca com história, <em>sem um sistema visual.</em></h2>
-  <div class="grid mt32" style="grid-template-columns:480px 1fr;gap:36px;align-items:start">
-    <div class="glass rv" style="padding:36px;display:flex;align-items:center;justify-content:center;min-height:300px;background:#fff">{logo("emporio", 96)}</div>
-    <div class="grid g2 rv" style="gap:20px">
-      <div><div class="col-h">O que a marca é hoje</div>
-        <div class="grid" style="gap:10px"><div class="chk"><span class="q">Tem logo?</span><span class="a ok">Sim</span></div><div class="chk"><span class="q">Tem manual de marca?</span><span class="a no">Não</span></div><div class="chk"><span class="q">Tem identidade definida?</span><span class="a mid">Parcialmente</span></div></div></div>
-      <div><div class="col-h">Análise visual da marca</div>
-        <div class="grid" style="gap:10px"><div class="chk"><span class="q">Consistente?</span><span class="a no">Não</span></div><div class="chk"><span class="q">Profissional?</span><span class="a mid">Parcialmente</span></div><div class="chk"><span class="q">Bem aplicada?</span><span class="a no">Não</span></div></div></div>
+  <h2 class="h2">Um logo forte, <em>uma identidade ainda parcial.</em></h2>
+  <div class="grid mt32" style="grid-template-columns:1.05fr 1fr;gap:36px;align-items:stretch">
+    <div class="grid rv" style="grid-template-columns:1fr 210px;gap:18px">
+      <div class="glass" style="background:#F7F7F5;display:flex;align-items:center;justify-content:center;padding:36px">{logo("emporio", 120)}</div>
+      <div class="glass" style="background:#F7F7F5;display:flex;align-items:center;justify-content:center;padding:28px"><img src="{{{{IMG:brand-emporio-symbol.png}}}}" alt="Símbolo Empório" style="width:100%"></div>
+    </div>
+    <div class="rv">
+      <div class="col-h">Checklist rápido</div>
+      <div class="grid" style="gap:10px">{chk("Tem logo?","Sim","ok")}{chk("Tem manual de marca?","Não apresentado","no")}{chk("Tem identidade definida?","Parcialmente","mid")}</div>
+    </div>
+  </div>
+  <div class="glass pad mt24 rv" style="background:var(--em-navy);color:#fff;display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center">
+    <div class="h3" style="font-family:'Sora DS',sans-serif;font-weight:600;color:var(--em-sand)">Como ela se apresenta visualmente hoje?</div>
+    <p style="font-size:19px;line-height:1.55;font-family:'Manrope DS',sans-serif">A marca possui um logotipo de fácil reconhecimento, com símbolo próprio e tipografia geométrica. Porém a identidade visual não é aplicada de forma consistente, limitando a construção de uma personalidade própria e a percepção de autoridade no segmento.</p>
+  </div>
+  {fi(2)}
+</section>''')
+
+# ANÁLISE VISUAL
+bul = ["Falta consistência de cores e tipografia.",
+       "Variação excessiva de estilos entre as peças gráficas.",
+       "Aplicação inconsistente do logotipo.",
+       "Identidade das marcas fornecedoras sobrepondo-se à identidade institucional.",
+       "Falta de elementos gráficos proprietários, além do logotipo.",
+       "Comunicação visual pouco alinhada ao posicionamento premium acessível."]
+bl = "".join(f'<div style="display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(23,20,17,.08)"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-family:var(--display);font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px">{i+1}</span><span style="font-size:17px;line-height:1.4">{t}</span></div>' for i, t in enumerate(bul))
+S.append(f'''
+<section class="slide paper" data-title="Branding · análise visual" data-act="2">
+  {{{{TOPO}}}}
+  <span class="kicker"><span class="dot"></span>Branding · análise visual da marca</span>
+  <h2 class="h2">Cada peça fala <em>uma língua diferente.</em></h2>
+  <div class="grid mt24" style="grid-template-columns:1fr 1.08fr;gap:34px;align-items:start">
+    <div class="rv">
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px">{chk("Consistente?","Não","no")}{chk("Profissional?","Parcial","mid")}{chk("Bem aplicada?","Não","no")}</div>
+      <div class="col-h mt24">Como ela se apresenta visualmente hoje?</div>
+      {bl}
+    </div>
+    <div class="rv" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="shot" style="border-radius:14px;overflow:hidden"><img src="{{{{IMG:ig-post-summer.jpg}}}}" alt="Post Summer Shape" style="width:100%;height:300px;object-fit:cover;object-position:top;display:block"></div>
+      <div class="shot" style="border-radius:14px;overflow:hidden"><img src="{{{{IMG:ig-post-natal.jpg}}}}" alt="Post Natal" style="width:100%;height:300px;object-fit:cover;object-position:top;display:block"></div>
+      <div class="shot" style="grid-column:span 2;border-radius:14px;overflow:hidden;height:200px"><img src="{{{{IMG:ig-feed-grid.jpg}}}}" alt="Feed do Instagram" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block"></div>
     </div>
   </div>
   {fi(2)}
@@ -404,48 +442,64 @@ S.append(f'''
 <section class="slide paper" data-title="Branding · presença digital" data-act="2">
   {{{{TOPO}}}}
   <span class="kicker"><span class="dot"></span>Presença digital</span>
-  <h2 class="h2">Uma vitrine de produtos, <em>sem direção de arte.</em></h2>
+  <h2 class="h2">Presença estabelecida, <em>identidade pouco consolidada.</em></h2>
   <div class="row mt32 rv" style="gap:12px">{icons}</div>
   <div class="grid mt32" style="grid-template-columns:1fr 1fr;gap:28px;align-items:start">
     <div class="grid g2 rv" style="gap:10px">
-      <div class="chk"><span class="q">Existe?</span><span class="a ok">Sim</span></div>
-      <div class="chk"><span class="q">Tem padrão?</span><span class="a no">Não</span></div>
-      <div class="chk"><span class="q">Qualidade visual?</span><span class="a mid">Média-baixa</span></div>
-      <div class="chk"><span class="q">Existe padrão visual?</span><span class="a no">Não</span></div>
-      <div class="chk" style="grid-column:span 2"><span class="q">Parece marca ou improviso?</span><span class="a no">Predominantemente improviso</span></div>
+      {chk("Existe?","Sim","ok")}
+      {chk("Tem padrão?","Parcialmente","mid")}
+      {chk("Qualidade visual?","Média","mid")}
+      {chk("Existe padrão visual?","Não consolidado","no")}
+      <div class="chk" style="grid-column:span 2"><span class="q">Parece marca ou improviso?</span><span class="a no">Identidade pouco consolidada</span></div>
     </div>
-    <div class="glass pad rv" style="background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">Leitura</div><p class="mt8" style="font-size:19px;line-height:1.5">O Instagram funciona predominantemente como uma vitrine de produtos, sem uma direção de arte bem definida. A ausência de padronização nas fotografias, capas de Reels, tipografias e peças gráficas enfraquece a unidade visual e não traduz o potencial de sofisticação da marca.</p></div>
+    <div class="glass pad rv" style="background:linear-gradient(170deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">Leitura</div>
+      <p class="mt8" style="font-size:18px;line-height:1.5">Apesar da presença digital estabelecida e da utilização de conteúdos humanizados, o Instagram funciona predominantemente como uma vitrine de produtos e serviços.</p>
+      <p class="mt16" style="font-size:18px;line-height:1.5">A ausência de padronização nas capas de Reels, fotografias e peças gráficas reduz a percepção de unidade visual, dificultando o reconhecimento da marca independentemente dos produtos que comercializa.</p></div>
   </div>
   {fi(2)}
 </section>''')
 
-# PALETA ATUAL x SUGESTÃO
 def sw(hexc, label, txt="#fff"):
-    return f'<div style="background:{hexc};color:{txt};padding:18px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(0,0,0,.06)"><div style="font-family:var(--label);font-weight:700;font-size:11.5px;letter-spacing:.18em;opacity:.85">{label}</div><div style="font-family:ui-monospace,Menlo,monospace;font-size:15px;margin-top:4px">{hexc.upper()}</div></div>'
+    return f'<div style="background:{hexc};color:{txt};padding:20px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(0,0,0,.06)"><div style="font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.18em;opacity:.85">{label}</div><div style="font-family:ui-monospace,Menlo,monospace;font-size:16px;margin-top:4px">{hexc.upper()}</div></div>'
+
+# COMO É ATUALMENTE
 S.append(f'''
-<section class="slide paper" data-title="Branding · cores e tipografia" data-act="2">
+<section class="slide paper" data-title="Branding · como é atualmente" data-act="2">
   {{{{TOPO}}}}
   <span class="kicker"><span class="dot"></span>Branding · cores e tipografia</span>
-  <h2 class="h2">De muitas fontes e tons soltos <em>para uma marca sofisticada.</em></h2>
-  <div class="grid mt32" style="grid-template-columns:1fr 1.35fr;gap:28px;align-items:stretch">
-    <div class="glass rv" style="overflow:hidden;display:flex;flex-direction:column">
-      <div class="pad" style="padding:20px 24px"><span class="pill k">Como é atualmente</span><p class="p mt16" style="font-size:16px"><b>Tipografia:</b> muitas fontes diferentes, usadas e aplicadas em contextos diferentes.</p></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:150px 150px;flex:1">{sw("#4397a1","COR #1")}{sw("#000000","COR #3")}{sw("#175d7f","COR #2")}{sw("#ffffff","COR #4","#0F0D0B")}</div>
+  <h2 class="h2">Como é <em>atualmente.</em></h2>
+  <div class="grid mt32" style="grid-template-columns:1.5fr 1fr;gap:28px;align-items:stretch">
+    <div class="glass rv" style="overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:270px 270px">{sw("#190779","COR #1")}{sw("#171717","COR #3")}{sw("#0B2E4D","COR #2")}{sw("#ffffff","COR #4","#0F0D0B")}</div>
+    <div class="grid rv" style="gap:18px;align-content:start">
+      <div class="glass pad"><div class="label">Tipografia</div><p class="mt8" style="font-size:20px;line-height:1.45">Muitas fontes diferentes, usadas e aplicadas em contextos diferentes.</p>
+        </div>
+      <p class="p" style="font-size:15px">**Cores aproximadas retiradas de posts no Instagram e da logo enviada.</p>
     </div>
-    <div class="glass rv" style="overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--em-gold)">
-      <div style="display:grid;grid-template-columns:1.1fr 1fr">
-        <div style="background:var(--em-navy);color:#fff;padding:28px 30px">
-          <span class="pill" style="background:rgba(203,164,93,.2);color:var(--em-gold)">Nossa sugestão</span>
-          <div style="font-family:'Cormorant DS',serif;font-weight:600;font-size:58px;line-height:1;margin-top:22px">Empório<br><span style="color:var(--em-gold)">da Estética</span></div>
-          <div style="font-family:'Manrope DS',sans-serif;font-size:15px;opacity:.8;margin-top:16px;line-height:1.5">O parceiro técnico da esteticista de Joinville.</div>
-        </div>
-        <div style="padding:26px 28px;background:#fff">
-          <div class="label">Fonte título</div><div style="font-family:'Cormorant DS',serif;font-weight:600;font-size:38px;color:var(--em-navy);margin-top:4px">Cormorant Garamond</div>
-          <div class="label mt24">Fonte texto</div><div style="font-family:'Manrope DS',sans-serif;font-weight:700;font-size:28px;color:var(--em-navy);margin-top:4px">Manrope</div>
-          <div style="font-family:'Manrope DS',sans-serif;font-size:14px;color:var(--ink-soft);margin-top:8px">Aa Bb Cc 0123456789</div>
-        </div>
+  </div>
+  {fi(2)}
+</section>''')
+
+# NOSSA SUGESTÃO
+S.append(f'''
+<section class="slide paper" data-title="Branding · nossa sugestão" data-act="2">
+  {{{{TOPO}}}}
+  <span class="kicker"><span class="dot"></span>Branding · cores e tipografia</span>
+  <h2 class="h2">Nossa <em>sugestão.</em></h2>
+  <div class="grid mt32" style="grid-template-columns:1.5fr 1fr;gap:28px;align-items:stretch">
+    <div class="glass rv" style="overflow:hidden;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:repeat(3,180px)">
+      <div style="grid-row:span 2;display:grid">{sw("#190779","COR #1")}</div>{sw("#7773C7","COR #3")}{sw("#E6E5F3","COR #4","#190779")}
+      {sw("#292B50","COR #2")}{sw("#F7F7F5","COR #5","#190779")}
+    </div>
+    <div class="glass rv" style="overflow:hidden;display:flex;flex-direction:column">
+      <div style="background:var(--em-navy);color:#fff;padding:26px 28px;flex:1">
+        <div class="label" style="color:var(--em-sand)">Fonte título</div>
+        <div style="font-family:'Sora DS',sans-serif;font-weight:600;font-size:52px;line-height:1;margin-top:10px;letter-spacing:-.01em">Sora<br><span style="color:var(--em-gold)">Semibold</span></div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);height:150px">{sw("#0a2748","COR #1")}{sw("#1e3957","COR #2")}{sw("#cba45d","COR #3","#0A2748")}{sw("#e5e2dc","COR #4","#0A2748")}</div>
+      <div style="padding:24px 28px;background:#F7F7F5">
+        <div class="label">Fonte texto</div>
+        <div style="font-family:'Manrope DS',sans-serif;font-weight:700;font-size:34px;color:var(--em-navy);margin-top:6px">Manrope</div>
+        <div style="font-family:'Manrope DS',sans-serif;font-size:16px;color:var(--ink-soft);margin-top:6px">Aa Bb Cc Dd Ee 0123456789</div>
+      </div>
     </div>
   </div>
   {fi(2)}
@@ -514,7 +568,7 @@ S.append(f'''
 def bar(parts, total):
     segs = "".join(f'<div title="{n}" style="width:{v/total*100:.2f}%;background:{c};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px">{("R$ "+format(v,",").replace(",", ".")) if v>=400 else ""}</div>' for n, v, c in parts)
     return f'<div class="grow" style="display:flex;height:58px;border-radius:14px;overflow:hidden">{segs}</div>'
-C1, C2, C3, C4 = "#C01831", "#E0413E", "#2B231C", "#0A2748"
+C1, C2, C3, C4 = "#C01831", "#E0413E", "#2B231C", "#190779"
 S.append(f'''
 <section class="slide paper" data-title="E · Canais por cenário de verba" data-act="2">
   {{{{TOPO}}}}
@@ -542,7 +596,7 @@ steps = [("Objetivo", "Conversa no WhatsApp único, com mensagem pronta por linh
          ("Anúncio", "Oferta e preço claros: kit por queixa (acne, melasma, flacidez), curso com data e vagas. Vídeos humanizados, depoimentos de clientes e criativos estáticos atrativos com oferta/protocolo."),
          ("Estrutura", "Uma campanha por frente, públicos separados. Google: buscas como “distribuidora de estética em Joinville”."),
          ("Injetáveis", "Comunicar distribuição autorizada e curso, nunca o medicamento.")]
-sc = "".join(f'<div class="glass pad rv" style="min-height:400px{";background:#0A2748;color:#fff" if i==3 else ""}"><div class="num {"" if i==3 else "red-t"}" style="font-size:56px{";color:var(--em-gold)" if i==3 else ""}">{i+1:02d}</div><div class="h3 mt16">{t}</div><p class="{"" if i==3 else "p "}mt16" style="font-size:17px;line-height:1.5">{d}</p></div>' for i, (t, d) in enumerate(steps))
+sc = "".join(f'<div class="glass pad rv" style="min-height:400px{";background:#190779;color:#fff" if i==3 else ""}"><div class="num {"" if i==3 else "red-t"}" style="font-size:56px{";color:var(--em-gold)" if i==3 else ""}">{i+1:02d}</div><div class="h3 mt16">{t}</div><p class="{"" if i==3 else "p "}mt16" style="font-size:17px;line-height:1.5">{d}</p></div>' for i, (t, d) in enumerate(steps))
 S.append(f'''
 <section class="slide paper" data-title="E · Como subir as campanhas" data-act="2">
   {{{{TOPO}}}}
