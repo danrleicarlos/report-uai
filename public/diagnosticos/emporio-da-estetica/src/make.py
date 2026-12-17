@@ -18,13 +18,16 @@ BRANDS = {
     "galderma": ("GALDERMA", "font-family:'Manrope DS',sans-serif;font-weight:700;letter-spacing:.22em"),
 }
 
+SCALE = {"emporio": 1.0, "adcos": 1.0, "extratos": 1.5, "belcol": 1.35, "galderma": 0.5, "alur": 1.0}
 def logo(key, h=40, color="#0A2748", invert=False):
-    f = here / "assets" / f"brand-{key}.png"
     name, style = BRANDS[key]
+    fname = f"brand-{key}-white.png" if (invert and (here / "assets" / f"brand-{key}-white.png").exists()) else f"brand-{key}.png"
+    f = here / "assets" / fname
     if f.exists():
-        flt = "filter:brightness(0) invert(1);" if invert else ""
-        return f'<img src="{{{{IMG:brand-{key}.png}}}}" alt="{name}" style="height:{h}px;max-width:100%;object-fit:contain;{flt}">'
-    return f'<span class="wm" style="{style};font-size:{int(h*0.62)}px;color:{color}">{name}</span>'
+        flt = "filter:brightness(0) invert(1);" if (invert and not fname.endswith("-white.png")) else ""
+        hh = int(h * SCALE.get(key, 1))
+        return f'<img src="{{{{IMG:{fname}}}}}" alt="{name}" style="height:{hh}px;max-width:100%;object-fit:contain;display:block;{flt}">'
+    return f'<span class="wm" style="{style};font-size:{int(h*0.62)}px;color:{"#fff" if invert else color}">{name}</span>'
 
 FOOT_INK = '<div class="foot"><img src="{{IMG:logo_ink.png}}" alt=""><div class="act">%s</div></div>'
 FOOT_W = '<div class="foot"><img src="{{IMG:logo_white.png}}" alt=""><div class="act">%s</div></div>'
@@ -67,7 +70,7 @@ S.append(f'''
   <div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:url({{{{IMG:mascote.jpg}}}}) right bottom/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 30%);mask-image:linear-gradient(90deg,transparent 0%,#000 30%);opacity:.95"></div>
   <div style="position:relative;max-width:900px;margin-top:60px">
     <span class="kicker rv"><span class="dot"></span>Diagnóstico &amp; planejamento · 2027</span>
-    <div class="rv" style="margin-top:34px;display:inline-flex;align-items:center;background:#fff;border-radius:22px;padding:22px 30px">{logo("emporio", 64)}</div>
+    <div class="rv" style="margin-top:34px">{logo("emporio", 92, invert=True)}</div>
     <h1 class="h-mega rv" style="margin-top:26px;font-size:104px">Empório<br><em>da Estética</em></h1>
     <p class="lede rv" style="max-width:720px">O parceiro técnico da esteticista de Joinville: o que investigamos, a estratégia e o plano dos primeiros 90 dias.</p>
   </div>
@@ -367,10 +370,10 @@ S.append(f'''
 
 # BRANDING DIVISOR
 S.append(f'''
-<section class="slide" data-title="Branding &amp; Design" data-act="2" style="background:var(--em-navy);color:#fff">
+<section class="slide dark" data-title="Branding &amp; Design" data-act="2" style="background:var(--em-navy);color:#fff">
   {{{{TOPO}}}}
-  <div style="position:relative;margin-top:180px">
-    <span class="kicker" style="color:var(--em-gold)"><span class="dot"></span>Diagnóstico de marca</span>
+  <div style="position:relative;margin-top:110px">
+    <div style="margin-bottom:34px">{logo("emporio", 70, invert=True)}</div><span class="kicker" style="color:var(--em-gold)"><span class="dot"></span>Diagnóstico de marca</span>
     <h2 class="mt24" style="font-family:'Cormorant DS',serif;font-weight:600;font-size:150px;line-height:.9">Branding<br><span style="color:var(--em-gold)">&amp; Design</span></h2>
     <p class="lede" style="max-width:820px;font-family:'Manrope DS',sans-serif;color:rgba(255,255,255,.82)">Como o Empório se apresenta hoje e a direção visual que traduz o potencial de sofisticação da marca.</p>
   </div>
