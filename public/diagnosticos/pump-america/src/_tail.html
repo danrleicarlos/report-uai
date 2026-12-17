@@ -1,0 +1,55 @@
+</div></div>
+
+<div id="ui"><div id="prog"></div></div>
+<div id="counter"></div>
+<div id="hint">← → navegar · G índice · P imprimir/PDF</div>
+<button class="navbtn" id="prev" aria-label="Anterior">‹</button>
+<button class="navbtn" id="next" aria-label="Próximo">›</button>
+<div id="grid" aria-label="Índice de slides"></div>
+
+<style>
+.mk{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-family:var(--display);font-size:14px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;box-shadow:0 4px 10px -2px rgba(0,0,0,.25)}
+.mk.st{position:static;flex:none;width:32px;height:32px;font-size:16px}
+</style>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage');
+  var i=0;
+  function fit(){var s=Math.min(window.innerWidth/1600,window.innerHeight/900);stage.style.transform='scale('+s+')';}
+  window.addEventListener('resize',fit);fit();
+  function go(n){
+    n=Math.max(0,Math.min(slides.length-1,n));
+    slides[i].classList.remove('on');i=n;slides[i].classList.add('on');
+    document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+  }
+  var start=parseInt((location.hash||'').slice(1),10);
+  slides[0].classList.add('on');go(isNaN(start)?0:start-1);
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.getElementById('next').onclick=function(){go(i+1)};
+  var grid=document.getElementById('grid');
+  slides.forEach(function(s,k){var b=document.createElement('button');b.innerHTML='<span>'+String(k+1).padStart(2,'0')+'</span>'+s.getAttribute('data-title');b.onclick=function(){grid.classList.remove('open');go(k)};grid.appendChild(b);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+    else if(e.key==='g'||e.key==='G')grid.classList.toggle('open');
+    else if(e.key==='Escape')grid.classList.remove('open');
+    else if(e.key==='p'||e.key==='P')window.print();
+  });
+  var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(i+(d<0?1:-1));tx=null});
+  // checklist (memória local, só neste navegador)
+  var KEY='pump-diag-checklist';var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  document.querySelectorAll('[data-ck]').forEach(function(box){
+    box.querySelectorAll('.ck').forEach(function(row,k){
+      var id=box.getAttribute('data-ck')+'-'+k;if(st[id])row.classList.add('done');
+      row.addEventListener('click',function(){row.classList.toggle('done');st[id]=row.classList.contains('done');try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});
+    });
+  });
+})();
+</script>
+</body>
+</html>
