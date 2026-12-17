@@ -242,7 +242,7 @@ def comp(key, name, dom, head, stats, txt, opp, img, cap, kw=False):
   <span class="kicker"><span class="dot"></span>Concorrentes · {dom}</span>
   <h2 class="h2">{head}</h2>
   <div class="grid mt24" style="grid-template-columns:1fr 500px;gap:32px;align-items:start">
-    <div class="shot rv"><img src="{{{{IMG:{img}}}}}" alt="{cap}" style="height:{'560' if kw else '540'}px;object-fit:cover;object-position:top"><div class="cap">{cap}</div></div>
+    <div class="shot rv" style="{'max-width:820px' if kw else ''}"><img src="{{{{IMG:{img}}}}}" alt="{cap}" style="width:100%;height:auto"><div class="cap">{cap}</div></div>
     <div class="rv">{stats_html}
       <p class="p mt24" style="font-size:16.5px">{txt}</p>
       <div class="glass pad mt24" style="padding:18px 22px;background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff"><div class="label" style="color:rgba(255,255,255,.75)">Para o Empório</div><p class="mt8" style="font-size:17px;line-height:1.45">{opp}</p></div>
@@ -261,7 +261,7 @@ S.append(comp("goreti", "Palavras-chave · Goreti", "Goreti · palavras-chave", 
     [("Termos orgânicos", "1.743")],
     "A Goreti vive da própria marca e de páginas de produto como Dysport, GHK-Cu e Restylane, inclusive em buscas com “preço”.",
     "Cadastrar as linhas foco na loja, com preço e estoque, e ocupar buscas locais como “distribuidora de estética em Joinville”, que ela não trabalha.",
-    "goreti-keywords.jpg", "Print Semrush · palavras-chave orgânicas", kw=True))
+    "goreti-keywords-top.jpg", "Print Semrush · principais palavras-chave orgânicas (recorte)", kw=True))
 S.append(comp("dermalink", "Concorrente · Dermalink", "Dermalink · dermalink.com.br", "Dermalink: <em>a referência em procedência de injetáveis.</em>",
     [("Authority Score", "11"), ("Tráfego orgânico", "2,5 mil"), ("Tráfego pago", "0"), ("Visibilidade IA", "15")],
     "Distribuidora de injetáveis e correlatos (Galderma, Merz, Rennova e linha própria), com centros de distribuição em Curitiba, Osasco e Itajaí. Promessa: “injetáveis e correlatos com procedência”. Venda restrita a profissionais com cadastro aprovado.",
@@ -271,7 +271,7 @@ S.append(comp("dermalink", "Palavras-chave · Dermalink", "Dermalink · palavras
     [("Termos orgânicos", "823")],
     "A Dermalink ranqueia em injetáveis buscados pelo nome comercial, como Radiesse, Profhilo e Juvederm, com baixa dificuldade.",
     "Criar desde já páginas Galderma voltadas a Joinville para a entrada em fevereiro, já que a Farma Hof não tem presença digital.",
-    "dermalink-keywords.jpg", "Print Semrush · palavras-chave orgânicas", kw=True))
+    "dermalink-keywords-top.jpg", "Print Semrush · principais palavras-chave orgânicas (recorte)", kw=True))
 
 # 14 LEITURA GERAL
 opps = [("Joinville como argumento", "“Pediu hoje, recebe hoje” e retirada na sede são promessas que nenhum concorrente online consegue fazer."),

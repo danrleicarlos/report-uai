@@ -26,8 +26,8 @@ for k,name,dom,head,stats,txt,opp in comps:
   <h2 class="h2">{name}: <em>{head}</em></h2>
   <div class="grid mt24" style="grid-template-columns:1fr 520px;gap:32px;align-items:start">
     <div class="rv" style="position:relative;height:560px">
-      <div class="shot" style="position:absolute;left:0;top:0;width:760px"><img src="{{{{IMG:{k}-overview.jpg}}}}" alt="Semrush: visão geral de {dom}" style="height:330px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · visão geral do domínio</div></div>
-      <div class="shot" style="position:absolute;right:0;bottom:0;width:640px"><img src="{{{{IMG:{k}-keywords.jpg}}}}" alt="Semrush: palavras-chave de {dom}" style="height:250px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · palavras-chave orgânicas</div></div>
+      <div class="shot" style="position:absolute;left:0;top:0;width:760px"><img src="{{{{IMG:{k}-overview.jpg}}}}" alt="Semrush: visão geral de {dom}" style="height:300px;object-fit:cover;object-position:top"><div class="cap">Print Semrush · visão geral do domínio</div></div>
+      <div class="shot" style="position:absolute;right:0;bottom:0;width:620px"><img src="{{{{IMG:{k}-keywords-top.jpg}}}}" alt="Semrush: palavras-chave de {dom}" style="width:100%;height:auto"><div class="cap">Print Semrush · principais palavras-chave orgânicas (recorte)</div></div>
     </div>
     <div class="rv">
       <div class="grid g2" style="gap:10px">{st}</div>
