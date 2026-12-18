@@ -112,7 +112,7 @@ S.append(f'''
           <div style="padding:14px;border-radius:14px;background:var(--paper-2)"><div class="h4" style="font-size:16px">Concentrar em Joinville</div></div>
           <div style="padding:14px;border-radius:14px;background:var(--paper-2)"><div class="h4" style="font-size:16px">Apostar na nova linha Bel Col</div></div>
           <div style="padding:14px;border-radius:14px;background:var(--paper-2)"><div class="h4" style="font-size:16px">Retomar a Extratos da Terra</div></div>
-          <div style="padding:14px;border-radius:14px;background:var(--paper-2)"><div class="h4" style="font-size:16px">Receber a Galderma em janeiro</div></div>
+          <div style="padding:14px;border-radius:14px;background:var(--paper-2)"><div class="h4" style="font-size:16px">Receber a Galderma em fevereiro</div></div>
           <div style="padding:14px;border-radius:14px;background:var(--paper-2)"><div class="h4" style="font-size:16px">Injetáveis a partir de fevereiro</div></div>
           <div style="padding:14px;border-radius:14px;background:rgba(192,24,49,.08)"><div class="h4 red-t" style="font-size:16px">Menos dependência da ADCOS</div></div>
         </div>
@@ -135,7 +135,7 @@ S.append(f'''
     {tile("belcol","Aposta de 2027","Nova linha. Em janeiro, em kits de protocolo.","var(--red)")}
     {tile("extratos","Retomada","Volta ao portfólio. Em janeiro, em kits de protocolo.","var(--orange)")}
     {tile("alur","Marca forte","Parte das marcas fortes do portfólio.","#5E8AB4")}
-    {tile("galderma","Entra em janeiro","Marca de peso para a entrada em injetáveis a partir de fevereiro.","#0A2748", big=True)}
+    {tile("galderma","Entra em fevereiro","Marca de peso para a entrada em injetáveis, a partir de fevereiro.","#0A2748", big=True)}
     <div class="glass pad rv" style="grid-column:span 2;background:linear-gradient(160deg,#C9203A,#9C0E25);color:#fff;display:flex;flex-direction:column;justify-content:center"><div class="label" style="color:rgba(255,255,255,.75)">Portfólio além da ADCOS</div><p class="mt8" style="font-size:20px;line-height:1.4">ADCOS como porta de entrada para Bel Col, Extratos da Terra e Galderma, em kits e protocolos.</p></div>
   </div>
   {fi(0)}
@@ -526,7 +526,7 @@ S.append(f'''
   <span class="pmd">P — PROBLEMA</span>
   <h2 class="h2">O cenário <em>antes de investir.</em></h2>
   <div class="grid g2 mt32" style="gap:24px">
-    <div class="glass pad rv big" style="padding:24px 28px;border-top:6px solid var(--green)"><div class="col-h" style="color:var(--green);border-color:var(--green)">O que já sabemos</div>{li(["20 anos de mercado, sede e estoque em Joinville", "80% das vendas em Joinville, 10% na região", "Marcas fortes: Adcos, Extratos da Terra, Bel Col, Alur; Galderma em janeiro", "Cursos mensais e consultoria da Deise como diferencial"], 19)}
+    <div class="glass pad rv big" style="padding:24px 28px;border-top:6px solid var(--green)"><div class="col-h" style="color:var(--green);border-color:var(--green)">O que já sabemos</div>{li(["20 anos de mercado, sede e estoque em Joinville", "80% das vendas em Joinville, 10% na região", "Marcas fortes: Adcos, Extratos da Terra, Bel Col, Alur; Galderma em fevereiro", "Cursos mensais e consultoria da Deise como diferencial"], 19)}
       <div class="row mt16" style="gap:22px;flex-wrap:wrap;align-items:center">{logo("adcos",30)}{logo("extratos",30)}{logo("belcol",30)}{logo("alur",30)}{logo("galderma",30)}</div></div>
     <div class="glass pad rv big" style="padding:24px 28px;border-top:6px solid var(--red)"><div class="col-h">Lacunas críticas</div>{li(["Sem CRM: 3 WhatsApps comerciais, sem origem do cliente", "Loja virtual: 1 de 39 produtos com preço e estoque", "Anúncios anteriores sem resultado claro", "Dependência da Adcos", "Equipe pequena para atender volume novo"], 19)}</div>
   </div>
